@@ -42,5 +42,14 @@ seaborn~=0.13.2        # readable confusion matrix and distribution plots
 jupyterlab~=4.2.0
 ipykernel~=6.29.0
 
+# ---- Dataset acquisition (Phase 1A) ----
+huggingface-hub~=0.25.0  # hf_hub_download for the primary dataset; chosen over the
+                         # full `datasets` package because we need three CSV files,
+                         # not a loading script, and this avoids pulling pyarrow
+                         # and the Arrow stack for Phase 1
+
 # ---- Configuration ----
 PyYAML~=6.0.1          # experiment configs under experiments/
+
+# ---- Testing ----
+pytest~=8.3.0          # validation-layer tests (Phase 1A onward)

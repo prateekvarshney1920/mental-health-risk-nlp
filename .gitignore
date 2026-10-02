@@ -37,7 +37,9 @@ ipython_config.py
 # Restricted corpora (SMHD, RSDD, CLPsych) must never be redistributed here.
 data/*
 !data/README.md
-!data/.gitkeep
+!data/raw/
+data/raw/*
+!data/raw/README.md
 *.csv
 *.tsv
 *.jsonl

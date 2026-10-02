@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2 October 2026 · Phase 0
+Last updated: 2 October 2026 · Phase 1A
 
 This file is the single source of truth for what exists. It is updated as part of the commit that changes a module's status — never in advance of it.
 
@@ -33,8 +33,12 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Dataset acquisition | Not started | — | Phase 1 |
-| Dataset documentation / licensing | Not started | — | Phase 1 |
+| Dataset selection and provenance | Done | `docs/DATASET_SELECTION.md`, `docs/DATASET_CARD.md` | Primary candidate accepted conditionally; three verification conditions open |
+| Dataset acquisition | **Blocked** | `src/download_dataset.py` | Script written and reviewed, never executed. `huggingface.co` unreachable from the Phase 1A environment |
+| Dataset documentation / licensing | Partial | `docs/DATASET_CARD.md` | Provider-stated facts recorded. Upstream licences not verified; actual file counts not verified |
+| Data dictionary | Partial | `docs/DATA_DICTIONARY.md` | Provisional, compiled from the dataset page. Not checked against real files |
+| Data validation layer | Done | `src/data_loader.py`, `tests/test_data_loader.py` | 13 fixture tests pass; 4 real-data tests skipped pending download |
+| Leakage pre-check | Done (code) | `src/data_loader.py` | Exact-match only, by design. Never run on real data |
 | Preprocessing | Not started | — | Phase 1. Specified in the synopsis; no code written |
 | Exploratory data analysis | Not started | — | Phase 1 |
 | Class distribution analysis | Not started | — | Phase 1 |
