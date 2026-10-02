@@ -1,0 +1,214 @@
+# Mental Health Risk NLP
+
+**Mental Health Sentiment Analysis and Early Risk Prediction Using Explainable NLP**
+
+B.Tech Major Project · Department of Computer Science & Engineering · ABES Engineering College, Ghaziabad · Session 2026-27
+
+> **Status: Phase 0 — project foundation.** This repository currently contains documentation and project structure only. No dataset, no trained model, no evaluation results. See [Current Implementation Status](#5-current-implementation-status).
+
+---
+
+## 1. Project Overview
+
+This project aims to develop an AI-assisted screening and awareness prototype that reads voluntarily written text and produces three things: a graded mental health risk indicator, a word-level explanation of how that indicator was reached, and a view of how the indicator moves across successive entries.
+
+The project is a research and application project carried out over two semesters. Semester 7 covers the literature survey, dataset work, baseline models and transformer fine-tuning. Semester 8 covers explainability integration, temporal monitoring, the dashboard and evaluation.
+
+**This system is not a diagnostic tool.** See [Ethical and Safety Boundary](#10-ethical-and-safety-boundary).
+
+## 2. Problem Statement
+
+Stress, anxiety and depression have risen among students and young working professionals, while help-seeking remains low because of stigma, cost and a shortage of counsellors. At the same time, a large part of everyday emotional expression has moved into written text — posts, anonymous forums, digital journals and chat messages.
+
+Traditional sentiment analysis is not sufficient for this setting. It was developed for product reviews, where positive, negative or neutral is enough. In mental health text, a sentence such as "I am fine, everyone should just stop asking" reads as neutral while actually being concerning. Sarcasm and code-mixed Hindi–English text reduce accuracy further. A polarity label also conveys neither how serious a situation is nor whether it is getting worse.
+
+What is needed is a graded early risk indicator rather than simple polarity detection, accompanied by an explanation a human can inspect and overrule.
+
+## 3. Research Objectives
+
+The approved scope consists of four objectives.
+
+| # | Objective | Expected outcome |
+|---|---|---|
+| 1 | Develop a BERT-based sentiment analysis model for mental-health-related text | Contextual sentiment classification, compared against lexicon and TF-IDF baselines |
+| 2 | Predict early mental health risk and classify it as Low, Moderate or High | A risk score with three-level classification and a confidence value |
+| 3 | Integrate explainable AI using SHAP and LIME | Keyword importance and an explanation for every prediction |
+| 4 | Develop a web-based prototype dashboard and evaluate it using standard metrics | A working prototype and an evaluation report with comparative results |
+
+## 4. Proposed System
+
+A six-stage pipeline. Each stage has a fixed input and output so that the two team members can work on different stages and test them independently.
+
+1. **Data collection** — publicly available datasets only, with licences recorded and identifiers stripped. No data collected from individuals.
+2. **Preprocessing** — cleaning, normalisation, tokenisation, lemmatisation, emoji conversion. Pronouns and negation words are retained because they carry emotional meaning. Stopwords are removed only on the baseline branch.
+3. **Model development** — TF-IDF baselines (Logistic Regression, SVM, Random Forest), then a fine-tuned BERT model on the same split.
+4. **Risk prediction** — model output mapped to a score in [0,1], then to Low / Moderate / High. Near-boundary predictions are flagged borderline rather than forced into a class, and confidence is always displayed.
+5. **Explainable AI** — SHAP and LIME attribution behind every prediction.
+6. **Web dashboard** — text entry, risk result, explanation panel and a trend view across entries in the same session.
+
+Full detail in [`docs/architecture.md`](docs/architecture.md).
+
+## 5. Current Implementation Status
+
+This section is the authoritative statement of what exists. It is deliberately conservative.
+
+### Currently implemented
+
+- Literature survey of seven prior studies, organised by dataset, method, finding and limitation
+- Research gap analysis (G1–G4) mapped to design elements
+- System architecture design and six-stage pipeline specification
+- Risk band specification: thresholds, borderline policy, confidence display policy
+- Scope and ethics boundary
+- A single-file HTML dashboard prototype with four views, **running on a rule-based scoring stub, not a trained model**
+- This repository foundation
+
+### Not yet implemented
+
+Dataset acquisition · dataset documentation · preprocessing code · exploratory data analysis · class distribution analysis · train/validation/test split · TF-IDF · Logistic Regression · SVM · Random Forest · BERT fine-tuning · model training · model evaluation · accuracy, precision, recall, F1 · confusion matrices · SHAP · LIME · backend API · database · temporal analysis on real data · model-backed dashboard · error analysis
+
+### Explicitly future work
+
+RoBERTa and MentalBERT comparison · code-mixed Hindi–English handling · multi-axis distress profiling · global attribution bias audit · counsellor review workflow
+
+No performance figures exist for this project. Any number quoted anywhere about this system's accuracy would be unsupported.
+
+## 6. Planned Technology Stack
+
+Everything in this table is **planned** unless the status column says otherwise. The stack is introduced phase by phase rather than installed up front.
+
+| Area | Technology | Status | Introduced in |
+|---|---|---|---|
+| Language | Python 3.10+ | In use | Phase 0 |
+| Data handling | pandas, NumPy | Installed, not yet used | Phase 1 |
+| Classical ML | scikit-learn | Installed, not yet used | Phase 2 |
+| Plotting | matplotlib | Installed, not yet used | Phase 1 |
+| NLP preprocessing | NLTK | Installed, not yet used | Phase 1 |
+| Notebooks | JupyterLab | Installed, not yet used | Phase 1 |
+| Deep learning | PyTorch | Planned | Phase 3 |
+| Transformers | Hugging Face Transformers | Planned | Phase 3 |
+| Explainability | SHAP, LIME | Planned | Phase 5 |
+| Backend | FastAPI | Planned | Phase 7 |
+| Database | SQLite or PostgreSQL — decision pending | Planned | Phase 7 |
+| Frontend | Plain HTML/CSS/JS or React — decision pending | Planned | Phase 8 |
+| Tooling | Git, GitHub, VS Code | In use | Phase 0 |
+
+Two stack decisions are open and need the project guide's confirmation: whether React is a requirement for the dashboard, and whether PostgreSQL is a requirement for storage. The lighter options are preferred on grounds of scope.
+
+## 7. Project Structure
+
+```
+mental-health-risk-nlp/
+├── README.md
+├── .gitignore
+├── requirements.txt
+├── docs/
+│   ├── project-overview.md       Purpose, problem, objectives, pipeline, scope
+│   ├── architecture.md           Target architecture and current prototype
+│   ├── implementation-status.md  Module-by-module status table
+│   └── experiment-log.md         Format for recording every experiment
+├── data/                         Datasets (gitignored; see data/README.md)
+├── notebooks/                    Jupyter notebooks, added per phase
+├── src/                          Source modules, added per phase
+├── experiments/                  Experiment configs and run outputs
+├── tests/                        Tests, added alongside the code they cover
+└── evidence/                     Figures, tables and artefacts for the paper
+```
+
+Directories currently contain only a `README.md` explaining their intended use. Code is added when its phase begins.
+
+## 8. Development Roadmap
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Project foundation: repository, structure, documentation | **Current** |
+| 1 | Dataset acquisition, documentation, preprocessing, EDA, splits | Next |
+| 2 | TF-IDF baselines: Logistic Regression, SVM, Random Forest | Planned |
+| 3 | BERT fine-tuning | Planned |
+| 4 | Risk score and banding | Planned |
+| 5 | Explainability: SHAP and LIME | Planned |
+| 6 | Temporal analysis | Planned |
+| 7 | Backend API | Planned |
+| 8 | Dashboard | Planned |
+| 9 | Integration | Planned |
+| 10 | Evaluation and error analysis | Planned |
+| 11 | Documentation and research evidence | Planned |
+
+## 9. Research Scope
+
+The project performs AI-assisted early risk assessment only. It works on English and lightly code-mixed Hindi–English text. It uses publicly available datasets and collects no data from human subjects.
+
+Restricted datasets requiring a signed data use agreement are documented in `data/README.md` but are not redistributed through this repository under any circumstances.
+
+## 10. Ethical and Safety Boundary
+
+These constraints hold regardless of how well any model performs.
+
+- This is **not** a medical or diagnostic system.
+- It does **not** diagnose mental health disorders.
+- It does **not** prescribe or suggest treatment.
+- It does **not** replace a qualified mental health professional.
+- It is intended for research, prototype and awareness purposes only.
+- Human judgement remains the deciding factor. The system surfaces information; a person decides.
+- Where elevated risk is indicated, the system presents professional helpline resources rather than taking any automated action.
+- No human-subject data is collected, and none will be introduced without appropriate institutional approval.
+- Crisis resource information must be verified against official sources before it is displayed anywhere.
+
+If you are reading this and need support, please contact a qualified professional or a recognised helpline in your region.
+
+## 11. Reproducibility
+
+Requires Python 3.10 or later.
+
+```bash
+git clone https://github.com/prateekvarshney1920/mental-health-risk-nlp.git
+cd mental-health-risk-nlp
+```
+
+Create and activate a virtual environment.
+
+```bash
+# Windows (PowerShell)
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+# Windows (cmd)
+python -m venv .venv
+.venv\Scripts\activate.bat
+
+# Linux / macOS
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies and verify.
+
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+
+python --version          # expect 3.10 or later
+python -c "import pandas, sklearn, nltk; print('environment ok')"
+```
+
+After the first successful install, generate a lock file and commit it so that exact versions are recoverable:
+
+```bash
+pip freeze > requirements.lock.txt
+```
+
+Reproducibility commitments for later phases: a fixed random seed recorded with every experiment, split files committed as data rather than regenerated ad hoc, every figure traceable to the script that produced it, and one row in `docs/experiment-log.md` per training run.
+
+## 12. Contributors
+
+| Name | Roll number | Section |
+|---|---|---|
+| Prateek Varshney | 2300320100187 | C |
+| Aryan | 2300320100051 | C |
+
+Project guide: Ms. Aditi Arora, Department of Computer Science & Engineering.
+
+## 13. Academic Context
+
+Submitted as a B.Tech Major Project to the Department of Computer Science & Engineering, ABES Engineering College, Ghaziabad, affiliated to Dr. A.P.J. Abdul Kalam Technical University. Session 2026-27. Project type: Research + Application.
+
+Licensing is not yet decided — see the note in `docs/project-overview.md`. Until a licence is added, default copyright applies and no reuse permission is granted.

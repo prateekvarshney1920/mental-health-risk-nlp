@@ -1,0 +1,46 @@
+# Mental Health Risk NLP — dependencies
+#
+# SCOPE: Phase 0 (foundation) through Phase 2 (TF-IDF baselines) only.
+# Packages are added when the phase that needs them begins, not in advance.
+#
+# NOT included yet, deliberately:
+#   torch, transformers        -> added in Phase 3 (BERT fine-tuning)
+#   shap, lime                 -> added in Phase 5 (explainability)
+#   fastapi, uvicorn, pydantic -> added in Phase 7 (backend)
+#
+# Reason: torch alone is a ~2 GB install and pins CUDA/CPU build choices that
+# depend on where training actually runs (local vs Google Colab). Installing it
+# before that decision is made produces an environment that is hard to reproduce.
+#
+# VERSIONING: compatible-release pins (~=) allow patch updates while holding the
+# minor version, which is the right trade-off for a project that must still build
+# in six months. After the first successful install run:
+#     pip freeze > requirements.lock.txt
+# and commit that file. The lock file, not this one, is the exact-reproduction record.
+#
+# Python 3.10 or later required.
+
+# ---- Data handling ----
+pandas~=2.2.0
+numpy~=1.26.4          # held below 2.0: scikit-learn and matplotlib wheels for
+                       # Python 3.10 are most reliably built against the 1.26 ABI
+
+# ---- Classical ML (Phase 2 baselines) ----
+scikit-learn~=1.5.0    # TF-IDF, LogisticRegression, LinearSVC, RandomForest,
+                       # train_test_split, classification_report, confusion_matrix
+
+# ---- NLP preprocessing (Phase 1) ----
+nltk~=3.9.1            # tokenisation, lemmatisation, stopword list
+regex~=2024.5.15       # Unicode-aware cleaning; emoji and code-mixed text
+emoji~=2.12.0          # emoji -> descriptive text, per the preprocessing spec
+
+# ---- Plotting (Phase 1 onward) ----
+matplotlib~=3.9.0      # class distribution, length distribution, confusion matrices
+seaborn~=0.13.2        # readable confusion matrix and distribution plots
+
+# ---- Notebooks ----
+jupyterlab~=4.2.0
+ipykernel~=6.29.0
+
+# ---- Configuration ----
+PyYAML~=6.0.1          # experiment configs under experiments/

@@ -1,0 +1,95 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+# ---- Environment and secrets ----
+# Never commit credentials, tokens or keys.
+.env
+.env.*
+*.pem
+*.key
+secrets.yaml
+credentials.json
+config.local.yaml
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+profile_default/
+ipython_config.py
+
+# ---- Datasets ----
+# Datasets are NOT committed. See data/README.md for sourcing instructions.
+# Restricted corpora (SMHD, RSDD, CLPsych) must never be redistributed here.
+data/*
+!data/README.md
+!data/.gitkeep
+*.csv
+*.tsv
+*.jsonl
+*.parquet
+*.zip
+*.gz
+*.7z
+
+# ---- Models and caches ----
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.joblib
+*.pkl
+models/
+checkpoints/
+.cache/
+~/.cache/huggingface/
+transformers_cache/
+nltk_data/
+
+# ---- Experiment outputs ----
+experiments/runs/
+experiments/*/output/
+logs/
+*.log
+mlruns/
+wandb/
+
+# ---- Evidence (generated artefacts) ----
+# Final figures for the paper ARE committed; scratch output is not.
+evidence/scratch/
+evidence/tmp/
+
+# ---- IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- OS ----
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+
+# ---- Temporary ----
+tmp/
+temp/
+*.tmp
+*.bak
