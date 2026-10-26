@@ -1,0 +1,931 @@
+{
+  "timestamp_utc": "2026-10-26T11:48:21.690912+00:00",
+  "config": {
+    "random_seed": 42,
+    "input_text_column": "clean_text",
+    "target_column": "status",
+    "train_path": "E:\\Major project\\mental-health-risk-nlp-phase1a\\repo\\data\\processed\\train.csv",
+    "val_path": "E:\\Major project\\mental-health-risk-nlp-phase1a\\repo\\data\\processed\\val.csv",
+    "test_path": "E:\\Major project\\mental-health-risk-nlp-phase1a\\repo\\data\\processed\\test.csv",
+    "valid_classes": [
+      "Anxiety",
+      "Depression",
+      "Normal",
+      "Suicidal"
+    ],
+    "model_selection_criterion": "macro_f1",
+    "model_selection_criterion_note": "Macro-F1 was chosen because the four classes are imbalanced (Normal 37%, Anxiety 11%). Macro averaging weights each class equally, penalising models that simply ignore the minority class.",
+    "tfidf": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 3,
+      "max_df": 0.95,
+      "sublinear_tf": true,
+      "max_features": 100000,
+      "notes": "sublinear_tf=True applies log(1+tf) scaling, reducing the influence of high-frequency terms. min_df=3 removes extremely rare tokens. max_df=0.95 removes near-universal tokens. No explicit stopword list is used because negation words (no, not, never) carry emotional signal."
+    },
+    "logistic_regression": {
+      "C": 1.0,
+      "max_iter": 1000,
+      "solver": "lbfgs",
+      "class_weight": null,
+      "notes": "class_weight=None (uniform). Class imbalance is modest (3.34:1 max ratio) and macro-F1 already penalises class neglect. If Anxiety recall is unacceptably low, balanced weighting will be evaluated as a documented second run."
+    },
+    "linear_svc": {
+      "C": 1.0,
+      "max_iter": 2000,
+      "class_weight": null,
+      "notes": "LinearSVC with hinge loss. Dual=True default suitable for n_samples > n_features which does not hold for sparse TF-IDF; dual='auto' used. class_weight=None for same reason as LR."
+    },
+    "retrain_on_train_plus_val": true,
+    "retrain_note": "After model selection on validation, the selected model is retrained on train+val combined before final test evaluation, to use all available supervised signal. The vectorizer is fitted on train+val only.",
+    "sklearn_version": "1.9.1",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "validation": {
+    "logistic_regression": {
+      "accuracy": 0.7907214387901084,
+      "macro_precision": 0.7885801755636279,
+      "macro_recall": 0.7587772232170291,
+      "macro_f1": 0.7711532284692821,
+      "weighted_precision": 0.7882775228287672,
+      "weighted_recall": 0.7907214387901084,
+      "weighted_f1": 0.7878685999191867,
+      "per_class": {
+        "Anxiety": {
+          "precision": 0.8558352402745996,
+          "recall": 0.7030075187969925,
+          "f1": 0.7719298245614035,
+          "support": 532.0
+        },
+        "Depression": {
+          "precision": 0.7084769124741558,
+          "recall": 0.7208976157082749,
+          "f1": 0.7146332985749044,
+          "support": 1426.0
+        },
+        "Normal": {
+          "precision": 0.8786185881157949,
+          "recall": 0.953168044077135,
+          "f1": 0.9143763213530656,
+          "support": 1815.0
+        },
+        "Suicidal": {
+          "precision": 0.7113899613899614,
+          "recall": 0.6580357142857143,
+          "f1": 0.6836734693877551,
+          "support": 1120.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          374,
+          83,
+          62,
+          13
+        ],
+        [
+          45,
+          1028,
+          89,
+          264
+        ],
+        [
+          16,
+          47,
+          1730,
+          22
+        ],
+        [
+          2,
+          293,
+          88,
+          737
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "Anxiety",
+        "Depression",
+        "Normal",
+        "Suicidal"
+      ]
+    },
+    "linear_svc": {
+      "accuracy": 0.7872470876762723,
+      "macro_precision": 0.7798532785438269,
+      "macro_recall": 0.7652988884051027,
+      "macro_f1": 0.7717474922910047,
+      "weighted_precision": 0.783566199800402,
+      "weighted_recall": 0.7872470876762723,
+      "weighted_f1": 0.7846965874550772,
+      "per_class": {
+        "Anxiety": {
+          "precision": 0.8367768595041323,
+          "recall": 0.7612781954887218,
+          "f1": 0.797244094488189,
+          "support": 532.0
+        },
+        "Depression": {
+          "precision": 0.7077033837293016,
+          "recall": 0.6893408134642356,
+          "f1": 0.6984014209591475,
+          "support": 1426.0
+        },
+        "Normal": {
+          "precision": 0.8859198355601233,
+          "recall": 0.949862258953168,
+          "f1": 0.916777452805105,
+          "support": 1815.0
+        },
+        "Suicidal": {
+          "precision": 0.6890130353817505,
+          "recall": 0.6607142857142857,
+          "f1": 0.6745670009115771,
+          "support": 1120.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          405,
+          72,
+          43,
+          12
+        ],
+        [
+          55,
+          983,
+          96,
+          292
+        ],
+        [
+          21,
+          40,
+          1724,
+          30
+        ],
+        [
+          3,
+          294,
+          83,
+          740
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "Anxiety",
+        "Depression",
+        "Normal",
+        "Suicidal"
+      ]
+    }
+  },
+  "model_selection": {
+    "criterion": "macro_f1",
+    "criterion_note": "Macro-F1 was chosen because the four classes are imbalanced (Normal 37%, Anxiety 11%). Macro averaging weights each class equally, penalising models that simply ignore the minority class.",
+    "selected_model": "linear_svc",
+    "selected_val_macro_f1": 0.7717474922910047,
+    "runner_up_model": "logistic_regression",
+    "runner_up_val_macro_f1": 0.7711532284692821
+  },
+  "test_evaluation": {
+    "procedure": "After model selection on validation, the selected model is retrained on train+val combined before final test evaluation, to use all available supervised signal. The vectorizer is fitted on train+val only.",
+    "metrics": {
+      "accuracy": 0.7980788882076436,
+      "macro_precision": 0.7938886934718336,
+      "macro_recall": 0.7786640093552329,
+      "macro_f1": 0.7854136951861777,
+      "weighted_precision": 0.7955651579965589,
+      "weighted_recall": 0.7980788882076436,
+      "weighted_f1": 0.7961557691918045,
+      "per_class": {
+        "Anxiety": {
+          "precision": 0.8580375782881002,
+          "recall": 0.7725563909774437,
+          "f1": 0.8130563798219584,
+          "support": 532.0
+        },
+        "Depression": {
+          "precision": 0.7240117130307467,
+          "recall": 0.6935483870967742,
+          "f1": 0.7084527220630372,
+          "support": 1426.0
+        },
+        "Normal": {
+          "precision": 0.8907301916105644,
+          "recall": 0.9476584022038568,
+          "f1": 0.9183128670581954,
+          "support": 1815.0
+        },
+        "Suicidal": {
+          "precision": 0.702775290957923,
+          "recall": 0.7008928571428571,
+          "f1": 0.7018328118015199,
+          "support": 1120.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          411,
+          62,
+          50,
+          9
+        ],
+        [
+          44,
+          989,
+          100,
+          293
+        ],
+        [
+          20,
+          45,
+          1720,
+          30
+        ],
+        [
+          4,
+          270,
+          61,
+          785
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "Anxiety",
+        "Depression",
+        "Normal",
+        "Suicidal"
+      ]
+    },
+    "feature_weights_label": "Model TF-IDF coefficient weights. These are NOT SHAP or LIME explanations. High weight indicates association with the class in this dataset, not clinical significance or causality.",
+    "feature_weights": {
+      "Anxiety": {
+        "top_positive": [
+          {
+            "feature": "anxiety",
+            "weight": 8.166846848362637
+          },
+          {
+            "feature": "restless",
+            "weight": 6.963222812871397
+          },
+          {
+            "feature": "anxious",
+            "weight": 5.930726695353007
+          },
+          {
+            "feature": "nervous",
+            "weight": 4.691566738874992
+          },
+          {
+            "feature": "worry",
+            "weight": 3.8393637103298457
+          },
+          {
+            "feature": "worried",
+            "weight": 3.7264692385824674
+          },
+          {
+            "feature": "symptoms",
+            "weight": 2.864919539851722
+          },
+          {
+            "feature": "restlessness",
+            "weight": 2.697781786369842
+          },
+          {
+            "feature": "worrying",
+            "weight": 2.6692844393225297
+          },
+          {
+            "feature": "cancer",
+            "weight": 2.2829040600846047
+          },
+          {
+            "feature": "and",
+            "weight": 2.2802775084258005
+          },
+          {
+            "feature": "scared",
+            "weight": 2.212895058586504
+          },
+          {
+            "feature": "panic",
+            "weight": 1.9202045823343865
+          },
+          {
+            "feature": "freaking",
+            "weight": 1.8534896578502649
+          },
+          {
+            "feature": "of restlessness",
+            "weight": 1.7453634112268188
+          },
+          {
+            "feature": "so worried",
+            "weight": 1.7452115885132058
+          },
+          {
+            "feature": "worries",
+            "weight": 1.7442165951864432
+          },
+          {
+            "feature": "uneasy",
+            "weight": 1.7336436042072811
+          },
+          {
+            "feature": "ar",
+            "weight": 1.709519577266487
+          },
+          {
+            "feature": "health anxiety",
+            "weight": 1.6757877039366338
+          }
+        ],
+        "top_negative": [
+          {
+            "feature": "wa",
+            "weight": -5.9895131336387815
+          },
+          {
+            "feature": "depression",
+            "weight": -5.018968729615626
+          },
+          {
+            "feature": "do not",
+            "weight": -3.4655829896861245
+          },
+          {
+            "feature": "cannot",
+            "weight": -3.1036284921752504
+          },
+          {
+            "feature": "doe",
+            "weight": -2.988252982419692
+          },
+          {
+            "feature": "depressed",
+            "weight": -2.9875121765625607
+          },
+          {
+            "feature": "suicidal",
+            "weight": -2.557522976998172
+          },
+          {
+            "feature": "am",
+            "weight": -2.2644392715444344
+          },
+          {
+            "feature": "suicide",
+            "weight": -2.2273969443645907
+          },
+          {
+            "feature": "my depression",
+            "weight": -1.9959842515826816
+          },
+          {
+            "feature": "ha",
+            "weight": -1.7913451035758226
+          },
+          {
+            "feature": "have been",
+            "weight": -1.7228999870212578
+          },
+          {
+            "feature": "doe anyone",
+            "weight": -1.718464711160771
+          },
+          {
+            "feature": "ha anyone",
+            "weight": -1.5851045579292098
+          },
+          {
+            "feature": "suicidal thoughts",
+            "weight": -1.4600334231818046
+          },
+          {
+            "feature": "it feel",
+            "weight": -1.3938353369723495
+          },
+          {
+            "feature": "url",
+            "weight": -1.3514380013371305
+          },
+          {
+            "feature": "about me",
+            "weight": -1.325717491023427
+          },
+          {
+            "feature": "not know",
+            "weight": -1.3199038784096069
+          },
+          {
+            "feature": "ptsd",
+            "weight": -1.3169009365134547
+          }
+        ]
+      },
+      "Depression": {
+        "top_positive": [
+          {
+            "feature": "depression",
+            "weight": 12.193662298070143
+          },
+          {
+            "feature": "depressed",
+            "weight": 5.3447140145569945
+          },
+          {
+            "feature": "and",
+            "weight": 4.086437061830945
+          },
+          {
+            "feature": "depressive",
+            "weight": 3.2628530741332127
+          },
+          {
+            "feature": "doe",
+            "weight": 2.908978884373408
+          },
+          {
+            "feature": "pression",
+            "weight": 2.8425099754515135
+          },
+          {
+            "feature": "med",
+            "weight": 2.8093458952619588
+          },
+          {
+            "feature": "http co",
+            "weight": 2.729598306797194
+          },
+          {
+            "feature": "to",
+            "weight": 2.7148559870672364
+          },
+          {
+            "feature": "feel",
+            "weight": 2.703334522422533
+          },
+          {
+            "feature": "just",
+            "weight": 2.57986172720257
+          },
+          {
+            "feature": "edit",
+            "weight": 2.520812579828075
+          },
+          {
+            "feature": "ha anyone",
+            "weight": 2.3676113205994445
+          },
+          {
+            "feature": "antidepressant",
+            "weight": 2.3607170514641656
+          },
+          {
+            "feature": "wa",
+            "weight": 2.336629051438734
+          },
+          {
+            "feature": "symptom",
+            "weight": 2.2988610098290883
+          },
+          {
+            "feature": "my parent",
+            "weight": 2.0982865092550105
+          },
+          {
+            "feature": "am",
+            "weight": 2.091568220599198
+          },
+          {
+            "feature": "0mg",
+            "weight": 1.9264850772087112
+          },
+          {
+            "feature": "life",
+            "weight": 1.909345117710992
+          }
+        ],
+        "top_negative": [
+          {
+            "feature": "anxiety",
+            "weight": -2.8917332946038834
+          },
+          {
+            "feature": "anxious",
+            "weight": -2.6327286835706043
+          },
+          {
+            "feature": "suicidal",
+            "weight": -2.0481522178112006
+          },
+          {
+            "feature": "https",
+            "weight": -1.9913578321078427
+          },
+          {
+            "feature": "symptoms",
+            "weight": -1.960322697303689
+          },
+          {
+            "feature": "not just",
+            "weight": -1.9415778771717649
+          },
+          {
+            "feature": "restless",
+            "weight": -1.9404127433936886
+          },
+          {
+            "feature": "gun",
+            "weight": -1.9322955155838346
+          },
+          {
+            "feature": "rt",
+            "weight": -1.9208865406032374
+          },
+          {
+            "feature": "gonna",
+            "weight": -1.8394820835625179
+          },
+          {
+            "feature": "point to",
+            "weight": -1.7815191373009176
+          },
+          {
+            "feature": "ptsd",
+            "weight": -1.7189277577093336
+          },
+          {
+            "feature": "url",
+            "weight": -1.7040678916551735
+          },
+          {
+            "feature": "to finally",
+            "weight": -1.7011724600740623
+          },
+          {
+            "feature": "quot",
+            "weight": -1.6916516512730257
+          },
+          {
+            "feature": "over with",
+            "weight": -1.6903857978757544
+          },
+          {
+            "feature": "anyone talk",
+            "weight": -1.6854514107903988
+          },
+          {
+            "feature": "health anxiety",
+            "weight": -1.6822567535323534
+          },
+          {
+            "feature": "do it",
+            "weight": -1.6361255288799827
+          },
+          {
+            "feature": "and like",
+            "weight": -1.6290201317636013
+          }
+        ]
+      },
+      "Normal": {
+        "top_positive": [
+          {
+            "feature": "url",
+            "weight": 2.950933165410812
+          },
+          {
+            "feature": "ptsd",
+            "weight": 2.348828238714534
+          },
+          {
+            "feature": "bored",
+            "weight": 1.749462343942241
+          },
+          {
+            "feature": "teenagers",
+            "weight": 1.6023931568307714
+          },
+          {
+            "feature": "dm me",
+            "weight": 1.5922756645668388
+          },
+          {
+            "feature": "life want",
+            "weight": 1.5754356562003629
+          },
+          {
+            "feature": "quot",
+            "weight": 1.5323498486466691
+          },
+          {
+            "feature": "congratulations",
+            "weight": 1.4726919126715412
+          },
+          {
+            "feature": "girls",
+            "weight": 1.4474532032180103
+          },
+          {
+            "feature": "help with",
+            "weight": 1.429186138215209
+          },
+          {
+            "feature": "yes",
+            "weight": 1.4150123738439002
+          },
+          {
+            "feature": "survivors",
+            "weight": 1.4116141132344175
+          },
+          {
+            "feature": "or not",
+            "weight": 1.3965866618890501
+          },
+          {
+            "feature": "points",
+            "weight": 1.3648706145373064
+          },
+          {
+            "feature": "dr",
+            "weight": 1.3377141824597127
+          },
+          {
+            "feature": "boys",
+            "weight": 1.3243212077949076
+          },
+          {
+            "feature": "homeless",
+            "weight": 1.3168834915397576
+          },
+          {
+            "feature": "eid",
+            "weight": 1.2903317544150823
+          },
+          {
+            "feature": "tl",
+            "weight": 1.2689253539047756
+          },
+          {
+            "feature": "tl dr",
+            "weight": 1.2477557692719938
+          }
+        ],
+        "top_negative": [
+          {
+            "feature": "depression",
+            "weight": -10.614102702442903
+          },
+          {
+            "feature": "restless",
+            "weight": -6.15459742335921
+          },
+          {
+            "feature": "anxiety",
+            "weight": -5.452279768522366
+          },
+          {
+            "feature": "suicide",
+            "weight": -4.9913220984690225
+          },
+          {
+            "feature": "anxious",
+            "weight": -4.862780692907403
+          },
+          {
+            "feature": "do not",
+            "weight": -4.568123674284198
+          },
+          {
+            "feature": "cannot",
+            "weight": -4.4748283481319495
+          },
+          {
+            "feature": "nervous",
+            "weight": -4.249682165568176
+          },
+          {
+            "feature": "depressed",
+            "weight": -3.7604122210981386
+          },
+          {
+            "feature": "worry",
+            "weight": -3.7575740630702446
+          },
+          {
+            "feature": "myself",
+            "weight": -3.6801096429587346
+          },
+          {
+            "feature": "and",
+            "weight": -3.662261914316693
+          },
+          {
+            "feature": "die",
+            "weight": -3.455615522547009
+          },
+          {
+            "feature": "feel",
+            "weight": -3.3301749518285177
+          },
+          {
+            "feature": "am",
+            "weight": -3.290317966090337
+          },
+          {
+            "feature": "suicidal",
+            "weight": -3.191334371666998
+          },
+          {
+            "feature": "worried",
+            "weight": -3.153679994328561
+          },
+          {
+            "feature": "life",
+            "weight": -3.0835027285542465
+          },
+          {
+            "feature": "pression",
+            "weight": -2.8740849995781477
+          },
+          {
+            "feature": "just",
+            "weight": -2.6311004311701263
+          }
+        ]
+      },
+      "Suicidal": {
+        "top_positive": [
+          {
+            "feature": "suicide",
+            "weight": 4.9393082642770185
+          },
+          {
+            "feature": "suicidal",
+            "weight": 4.786591457277308
+          },
+          {
+            "feature": "https co",
+            "weight": 3.6462052232945035
+          },
+          {
+            "feature": "gun",
+            "weight": 3.2208717119828516
+          },
+          {
+            "feature": "die",
+            "weight": 3.190101325168033
+          },
+          {
+            "feature": "i\u00e2",
+            "weight": 3.0855414926496056
+          },
+          {
+            "feature": "pills",
+            "weight": 2.8236731066174627
+          },
+          {
+            "feature": "am",
+            "weight": 2.6587918738548
+          },
+          {
+            "feature": "do it",
+            "weight": 2.612895457033625
+          },
+          {
+            "feature": "to kms",
+            "weight": 2.5127644818539197
+          },
+          {
+            "feature": "kill",
+            "weight": 2.4863006036395823
+          },
+          {
+            "feature": "goodbye",
+            "weight": 2.177124396743693
+          },
+          {
+            "feature": "anyone talk",
+            "weight": 2.16776819653061
+          },
+          {
+            "feature": "attempted",
+            "weight": 2.05818317513107
+          },
+          {
+            "feature": "rope",
+            "weight": 2.0251991280801818
+          },
+          {
+            "feature": "death",
+            "weight": 1.9206409836174623
+          },
+          {
+            "feature": "hang myself",
+            "weight": 1.9147208189868088
+          },
+          {
+            "feature": "is time",
+            "weight": 1.8830567964802913
+          },
+          {
+            "feature": "end",
+            "weight": 1.8766868227002516
+          },
+          {
+            "feature": "nightmares",
+            "weight": 1.8748700169653703
+          }
+        ],
+        "top_negative": [
+          {
+            "feature": "depression",
+            "weight": -4.359724569209364
+          },
+          {
+            "feature": "wa",
+            "weight": -4.3245811500245965
+          },
+          {
+            "feature": "ha",
+            "weight": -3.1045397001581434
+          },
+          {
+            "feature": "anxiety",
+            "weight": -2.536608055908773
+          },
+          {
+            "feature": "edit",
+            "weight": -2.3299282371533288
+          },
+          {
+            "feature": "na",
+            "weight": -2.1755042070878514
+          },
+          {
+            "feature": "depressed",
+            "weight": -1.8240727147133047
+          },
+          {
+            "feature": "wan na",
+            "weight": -1.820182474128687
+          },
+          {
+            "feature": "of myself",
+            "weight": -1.7768846152930713
+          },
+          {
+            "feature": "depressive",
+            "weight": -1.7723173121991513
+          },
+          {
+            "feature": "fun day",
+            "weight": -1.7103286877529227
+          },
+          {
+            "feature": "congratulations",
+            "weight": -1.6982288397191798
+          },
+          {
+            "feature": "medications",
+            "weight": -1.690053656513033
+          },
+          {
+            "feature": "how am",
+            "weight": -1.6172257372188206
+          },
+          {
+            "feature": "my anxiety",
+            "weight": -1.610913186732074
+          },
+          {
+            "feature": "cannot sleep",
+            "weight": -1.5997989340376277
+          },
+          {
+            "feature": "be me",
+            "weight": -1.5922485228628582
+          },
+          {
+            "feature": "anymore please",
+            "weight": -1.5784273620372669
+          },
+          {
+            "feature": "nervous",
+            "weight": -1.572852514293929
+          },
+          {
+            "feature": "nothing else",
+            "weight": -1.5609833641742725
+          }
+        ]
+      }
+    }
+  },
+  "language_artefact_limitation": "UNRESOLVED: The Anxiety class may contain machine-translated texts. Feature weights for Anxiety should be interpreted with caution. See docs/PREPROCESSING_DECISIONS.md for details."
+}

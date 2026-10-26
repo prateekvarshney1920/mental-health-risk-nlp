@@ -1,0 +1,4 @@
+# Generated evidence was written on Windows (CRLF). Store it with LF in Git;
+# the content is unchanged.
+*.json text eol=lf
+evidence/**/*.csv text eol=lf

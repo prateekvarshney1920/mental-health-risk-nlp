@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2 October 2026 · Phase 1A
+Last updated: 26 October 2026 · Phase 2
 
 This file is the single source of truth for what exists. It is updated as part of the commit that changes a module's status — never in advance of it.
 
@@ -16,7 +16,7 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 |---|---|---|---|
 | Repository and structure | Done | This repository | Phase 0 |
 | README and documentation | Done | `README.md`, `docs/` | Phase 0 |
-| Dependency specification | Done | `requirements.txt` | Phases 0–2 only; ML and web deps added later |
+| Dependency specification | Done | `requirements.txt`, `requirements.lock.txt` | scikit-learn pinned to 1.9.1 (version that saved the model), NumPy 2.x; exact environment in the lock file |
 | Licence | Not started | — | Deliberately deferred; see `project-overview.md`, open decision 1 |
 
 ## Research design
@@ -33,43 +33,43 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Dataset selection and provenance | Done | `docs/DATASET_SELECTION.md`, `docs/DATASET_CARD.md` | Primary candidate accepted conditionally; three verification conditions open |
-| Dataset acquisition | **Blocked** | `src/download_dataset.py` | Script written and reviewed, never executed. `huggingface.co` unreachable from the Phase 1A environment |
-| Dataset documentation / licensing | Partial | `docs/DATASET_CARD.md` | Provider-stated facts recorded. Upstream licences not verified; actual file counts not verified |
-| Data dictionary | Partial | `docs/DATA_DICTIONARY.md` | Provisional, compiled from the dataset page. Not checked against real files |
-| Data validation layer | Done | `src/data_loader.py`, `tests/test_data_loader.py` | 13 fixture tests pass; 4 real-data tests skipped pending download |
-| Leakage pre-check | Done (code) | `src/data_loader.py` | Exact-match only, by design. Never run on real data |
-| Preprocessing | Not started | — | Phase 1. Specified in the synopsis; no code written |
-| Exploratory data analysis | Not started | — | Phase 1 |
-| Class distribution analysis | Not started | — | Phase 1 |
-| Train / validation / test split | Not started | — | Phase 1. Note: the synopsis specifies a shared split but no validation split; a three-way split is planned |
+| Dataset selection and provenance | Done | `docs/DATASET_SELECTION.md`, `docs/DATASET_CARD.md` | Primary candidate accepted; audit completed |
+| Dataset acquisition | Done | `data/raw/` CSV files present | All 3 CSV files present and hashes verified |
+| Dataset documentation / licensing | Partial | `docs/DATASET_CARD.md`, `docs/DATA_DICTIONARY.md` | Provider facts and limitations documented; licences of the three upstream sources are **not verified** |
+| Data dictionary | Done | `docs/DATA_DICTIONARY.md` | Verified against actual raw columns |
+| Data validation layer | Done | `src/data_loader.py`, `tests/test_data_loader.py` | 17/17 tests pass; integrity and leakage pre-check verified |
+| Leakage pre-check | Done | `src/data_loader.py`, `evidence/data/validation_report.json` | 50.0% exact overlap in provider test set discovered and documented |
+| Preprocessing & conflict removal | Done | `src/preprocess.py`, `docs/PREPROCESSING_DECISIONS.md` | 10 conflicting groups (24 rows) excluded; 654 duplicate rows removed |
+| Exploratory data analysis | Partial | `evidence/data/validation_report.json` | Row counts, class distributions, length percentiles verified |
+| Class distribution analysis | Done | `evidence/data/preprocessing_report.json` | Imbalance ratio (3.34:1) documented before and after cleaning |
+| Train / validation / test split | Done | `src/preprocess.py`, `docs/DATA_SPLIT_METHODOLOGY.md` | Stratified 80/10/10 split (39,148 / 4,893 / 4,893) with 0% overlap |
 
 ## Models
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| TF-IDF features | Not started | — | Phase 2. Must be fit on train only |
-| Logistic Regression | Not started | — | Phase 2 |
-| SVM | Not started | — | Phase 2 |
-| Random Forest | Not started | — | Phase 2 |
-| BERT fine-tuning | Not started | — | Phase 3. Checkpoint not yet specified in any project document; `bert-base-uncased` proposed |
+| TF-IDF features | Done | `src/baseline.py`, `models/baseline_linear_svc.joblib` | Fit strictly on train (or train+val for final test retrain); n-grams (1,2), max_features=100k |
+| Logistic Regression | Done | `src/baseline.py`, `evidence/experiments/baseline_results.json` | L-BFGS, C=1.0, validation macro-F1: 0.7712 |
+| SVM (LinearSVC) | Done | `src/baseline.py`, `models/baseline_linear_svc.joblib` | Selected baseline; validation macro-F1: 0.7717; test macro-F1: 0.7854 |
+| Random Forest | Future | — | Optional tree-based baseline; deferred in favor of Transformer exploration |
+| BERT fine-tuning | Not started | — | Phase 3. `bert-base-uncased` proposed |
 | RoBERTa | Future | — | Semester 8 in the synopsis; lowest priority |
-| MentalBERT | Future | — | Semester 8; cheap to add once Phase 3 is complete |
-| Model training runs | Not started | — | No training has been performed |
-| Model validation | Not started | — | |
-| Model testing | Not started | — | Test split to be used exactly once |
+| MentalBERT | Future | — | Semester 8; domain-specific transformer benchmark |
+| Model training runs | Done | `evidence/experiments/baseline_results.json` | Baseline LR & LinearSVC trained deterministically (seed=42) |
+| Model validation | Done | `evidence/experiments/baseline_results.json` | Evaluated on 4,893 val records; model selection completed |
+| Model testing | Done | `evidence/experiments/baseline_results.json` | Single un-peeked test on 4,893 held-out test records |
 
 ## Evaluation
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Accuracy | Not started | — | No value exists |
-| Precision | Not started | — | No value exists |
-| Recall | Not started | — | No value exists |
-| F1 (macro and weighted) | Not started | — | No value exists |
-| Confusion matrices | Not started | — | No value exists |
-| Model comparison | Not started | — | Requires all four models on one split |
-| Error analysis | Not started | — | Phase 10 |
+| Accuracy | Done | `evidence/experiments/baseline_results.json` | Baseline test accuracy: 79.81% (val: 78.72% SVM, 79.07% LR) |
+| Precision | Done | `evidence/experiments/baseline_results.json` | Baseline test macro precision: 79.39% |
+| Recall | Done | `evidence/experiments/baseline_results.json` | Baseline test macro recall: 77.87% |
+| F1 (macro and weighted) | Done | `evidence/experiments/baseline_results.json` | Baseline test macro-F1: 78.54%; weighted-F1: 79.62% |
+| Confusion matrices | Done | `evidence/experiments/*.png`, `*.csv` | Val & test confusion matrices exported to CSV and PNG |
+| Model comparison | Done | `evidence/experiments/baseline_results.json` | LR vs LinearSVC compared under identical TF-IDF representations |
+| Error analysis | Partial | `evidence/experiments/test_confusion_matrix.csv` | Dominant error is Depression <-> Suicidal overlap; formal qualitative audit in Phase 10 |
 
 ## Risk layer
 
@@ -115,9 +115,9 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Testing | Not started | — | Test plan exists in the implementation plan |
-| Experiment log | Done (format) | `docs/experiment-log.md` | Format defined; no experiments recorded |
-| Research evidence collection | Not started | — | `evidence/` is empty by design |
+| Testing | Partial | `tests/` (45 tests: 17 loader, 6 preprocess, 22 baseline) | All pass in the pinned environment; no app tests yet |
+| Experiment log | Done | `docs/experiment-log.md` | EXP-001, EXP-020, EXP-021 recorded |
+| Research evidence collection | Partial | `evidence/data/`, `evidence/experiments/` | Data audit and Phase 2 baseline evidence |
 
 ---
 

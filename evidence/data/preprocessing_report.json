@@ -1,0 +1,158 @@
+{
+  "raw_total_rows": 49612,
+  "raw_class_distribution": {
+    "Normal": 18391,
+    "Depression": 14506,
+    "Suicidal": 11212,
+    "Anxiety": 5503
+  },
+  "conflicting_groups_count": 10,
+  "conflicting_rows_removed": 24,
+  "conflicting_groups_detail": [
+    {
+      "text_snippet": "All this work, all this pressure that everyone puts on you to succeed. To go to a good college, get ",
+      "rows_count": 2,
+      "unique_ids": [
+        "8129.0",
+        "8130.0"
+      ],
+      "labels": [
+        "Depression",
+        "Suicidal"
+      ]
+    },
+    {
+      "text_snippet": "Are my anti-depressants not working? I\u2019ve (22F) have been on anti-depressants since I was 14, but I\u2019",
+      "rows_count": 4,
+      "unique_ids": [
+        "47238.0",
+        "48213.0",
+        "51994.0",
+        "52980.0"
+      ],
+      "labels": [
+        "Anxiety",
+        "Depression"
+      ]
+    },
+    {
+      "text_snippet": "I cant function anymore, my cognitive abilities are much worse than back in the days. i am emotional",
+      "rows_count": 2,
+      "unique_ids": [
+        "47852.0",
+        "52466.0"
+      ],
+      "labels": [
+        "Anxiety",
+        "Depression"
+      ]
+    },
+    {
+      "text_snippet": "I have been at home the past year... quite literally not doing anything. And that is the only way I ",
+      "rows_count": 2,
+      "unique_ids": [
+        "12397.0",
+        "12402.0"
+      ],
+      "labels": [
+        "Depression",
+        "Suicidal"
+      ]
+    },
+    {
+      "text_snippet": "My twin betrayed me and it cost me some of my vision. I have no one to talk to besides my mom. I rea",
+      "rows_count": 2,
+      "unique_ids": [
+        "22642.0",
+        "22644.0"
+      ],
+      "labels": [
+        "Depression",
+        "Suicidal"
+      ]
+    },
+    {
+      "text_snippet": "choking feeling Does anyone know why I feel like I'm suffocating? If anyone knows can they please he",
+      "rows_count": 2,
+      "unique_ids": [
+        "47521.0",
+        "52225.0"
+      ],
+      "labels": [
+        "Anxiety",
+        "Depression"
+      ]
+    },
+    {
+      "text_snippet": "i always stay up late and try not to fall asleep because i don\u2019t want to have to go through with the",
+      "rows_count": 2,
+      "unique_ids": [
+        "",
+        ""
+      ],
+      "labels": [
+        "Anxiety",
+        "Depression"
+      ]
+    },
+    {
+      "text_snippet": "i'm tired and i want to die Can someone give me a reason not to die? If you say something sensible, ",
+      "rows_count": 2,
+      "unique_ids": [
+        "47431.0",
+        "52120.0"
+      ],
+      "labels": [
+        "Anxiety",
+        "Depression"
+      ]
+    },
+    {
+      "text_snippet": "need help with SSRI nausea I was wondering if anybody has had nausea with one SSRI but not with some",
+      "rows_count": 4,
+      "unique_ids": [
+        "47118.0",
+        "48093.0",
+        "51875.0",
+        "52861.0"
+      ],
+      "labels": [
+        "Anxiety",
+        "Depression"
+      ]
+    },
+    {
+      "text_snippet": "we are able to fly space ships and control satellites out into earths orbit.Figure out how to do qua",
+      "rows_count": 2,
+      "unique_ids": [
+        "25057.0",
+        "25062.0"
+      ],
+      "labels": [
+        "Depression",
+        "Suicidal"
+      ]
+    }
+  ],
+  "consistent_duplicate_groups_count": 511,
+  "consistent_duplicate_rows_total": 1165,
+  "redundant_rows_removed": 654,
+  "usable_rows": 48934,
+  "clean_class_distribution": {
+    "Normal": 18151,
+    "Depression": 14258,
+    "Suicidal": 11200,
+    "Anxiety": 5325
+  },
+  "normalization_rules": [
+    "Unicode NFKC normalization",
+    "Whitespace collapse and trim",
+    "Preservation of case, negations, pronouns, and emotionally meaningful punctuation/emojis"
+  ],
+  "raw_checksums": {
+    "mental_heath_unbanlanced.csv": "d41cdc3ec3b8dde8f5553accaccd1a01a59c1440d83d7af6856fab77605c9471",
+    "mental_health_combined_test.csv": "2806f9518b92915b11ea35b16955ac3826fb5d981fc5f9152ee2282f7cffa418",
+    "mental_health_feature_engineered.csv": "122f1e702d2971d4c80c90fb3329dfa1485b56e1ccd0f4c5266604299858887e"
+  },
+  "raw_integrity_verified": true
+}

@@ -95,3 +95,13 @@ tmp/
 temp/
 *.tmp
 *.bak
+
+# ---- Deliberately tracked artefacts (exceptions to the rules above) ----
+# Small, script-generated Phase 2 evaluation evidence. Datasets stay excluded.
+!evidence/experiments/*.csv
+# The baseline model used by the demo (~7 MB). Tracked because exact re-training
+# requires scikit-learn 1.9.1; see models/README.md for its SHA-256 checksum.
+!models/
+models/*
+!models/README.md
+!models/baseline_linear_svc.joblib

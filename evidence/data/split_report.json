@@ -1,0 +1,40 @@
+{
+  "random_seed": 42,
+  "methodology": "Class-stratified deterministic split using NumPy RandomState",
+  "split_ratios": {
+    "train": 0.8,
+    "validation": 0.1,
+    "test": 0.1
+  },
+  "split_sizes": {
+    "train": 39148,
+    "validation": 4893,
+    "test": 4893,
+    "total": 48934
+  },
+  "class_distributions": {
+    "train": {
+      "Anxiety": 4261,
+      "Depression": 11406,
+      "Normal": 14521,
+      "Suicidal": 8960
+    },
+    "val": {
+      "Anxiety": 532,
+      "Depression": 1426,
+      "Normal": 1815,
+      "Suicidal": 1120
+    },
+    "test": {
+      "Anxiety": 532,
+      "Depression": 1426,
+      "Normal": 1815,
+      "Suicidal": 1120
+    }
+  },
+  "overlap_counts": {
+    "train_val_overlap": 0,
+    "train_test_overlap": 0,
+    "val_test_overlap": 0
+  }
+}

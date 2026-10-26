@@ -1,0 +1,43 @@
+# models/
+
+## baseline_linear_svc.joblib
+
+The Phase 2 baseline used by the demo dashboard: a scikit-learn `Pipeline` of
+`TfidfVectorizer` (word 1–2-grams, `min_df=3`, `max_df=0.95`, `sublinear_tf=True`,
+`max_features=100000`) and `LinearSVC(C=1.0, max_iter=2000, dual="auto", random_state=42)`.
+
+| Field | Value |
+|---|---|
+| Produced by | `python src/baseline.py` (run EXP-021 in `docs/experiment-log.md`) |
+| Trained on | `data/processed/train.csv` + `data/processed/val.csv` (44,041 rows) |
+| Evaluated on | `data/processed/test.csv` (4,893 rows), results in `evidence/experiments/` |
+| Class order (`clf.classes_`) | Anxiety, Depression, Normal, Suicidal |
+| Saved with | scikit-learn 1.9.1, NumPy 2.x, Python 3.12.10 (Windows 11) |
+| Size | 7,175,176 bytes |
+| SHA-256 | `ec8004a2d84fdca202d7c6459ea12a80d1fadefdc902ff539d138dccbdfd2675` |
+
+### Why it is tracked in Git
+
+It is small (about 7 MB), the dashboard needs it, and it cannot be re-created
+bit-for-bit under a different scikit-learn version: 19,902 terms tie at the
+`max_features` cutoff, and other versions break those ties differently.
+
+### Loading requirements
+
+Use the pinned environment (`requirements.txt` / `requirements.lock.txt`):
+scikit-learn **1.9.1** and NumPy **2.x**. The pickle references `numpy._core`, so it
+cannot be loaded under NumPy 1.x, and other scikit-learn versions raise
+`InconsistentVersionWarning`.
+
+Verify the file before use:
+
+```bash
+shasum -a 256 models/baseline_linear_svc.joblib
+```
+
+### Re-creating it
+
+`python src/baseline.py` (scikit-learn 1.9.1, processed splits present) retrains both
+baselines, re-runs selection on validation and overwrites this file and the evidence.
+Check the new SHA-256 and confusion matrix against the values above before relying on
+it. A re-run is a new experiment and gets a new log entry.

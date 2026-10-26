@@ -1,0 +1,140 @@
+{
+  "logistic_regression": {
+    "validation_metrics": {
+      "accuracy": 0.7907214387901084,
+      "macro_precision": 0.7885801755636279,
+      "macro_recall": 0.7587772232170291,
+      "macro_f1": 0.7711532284692821,
+      "weighted_precision": 0.7882775228287672,
+      "weighted_recall": 0.7907214387901084,
+      "weighted_f1": 0.7878685999191867,
+      "per_class": {
+        "Anxiety": {
+          "precision": 0.8558352402745996,
+          "recall": 0.7030075187969925,
+          "f1": 0.7719298245614035,
+          "support": 532.0
+        },
+        "Depression": {
+          "precision": 0.7084769124741558,
+          "recall": 0.7208976157082749,
+          "f1": 0.7146332985749044,
+          "support": 1426.0
+        },
+        "Normal": {
+          "precision": 0.8786185881157949,
+          "recall": 0.953168044077135,
+          "f1": 0.9143763213530656,
+          "support": 1815.0
+        },
+        "Suicidal": {
+          "precision": 0.7113899613899614,
+          "recall": 0.6580357142857143,
+          "f1": 0.6836734693877551,
+          "support": 1120.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          374,
+          83,
+          62,
+          13
+        ],
+        [
+          45,
+          1028,
+          89,
+          264
+        ],
+        [
+          16,
+          47,
+          1730,
+          22
+        ],
+        [
+          2,
+          293,
+          88,
+          737
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "Anxiety",
+        "Depression",
+        "Normal",
+        "Suicidal"
+      ]
+    }
+  },
+  "linear_svc": {
+    "validation_metrics": {
+      "accuracy": 0.7872470876762723,
+      "macro_precision": 0.7798532785438269,
+      "macro_recall": 0.7652988884051027,
+      "macro_f1": 0.7717474922910047,
+      "weighted_precision": 0.783566199800402,
+      "weighted_recall": 0.7872470876762723,
+      "weighted_f1": 0.7846965874550772,
+      "per_class": {
+        "Anxiety": {
+          "precision": 0.8367768595041323,
+          "recall": 0.7612781954887218,
+          "f1": 0.797244094488189,
+          "support": 532.0
+        },
+        "Depression": {
+          "precision": 0.7077033837293016,
+          "recall": 0.6893408134642356,
+          "f1": 0.6984014209591475,
+          "support": 1426.0
+        },
+        "Normal": {
+          "precision": 0.8859198355601233,
+          "recall": 0.949862258953168,
+          "f1": 0.916777452805105,
+          "support": 1815.0
+        },
+        "Suicidal": {
+          "precision": 0.6890130353817505,
+          "recall": 0.6607142857142857,
+          "f1": 0.6745670009115771,
+          "support": 1120.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          405,
+          72,
+          43,
+          12
+        ],
+        [
+          55,
+          983,
+          96,
+          292
+        ],
+        [
+          21,
+          40,
+          1724,
+          30
+        ],
+        [
+          3,
+          294,
+          83,
+          740
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "Anxiety",
+        "Depression",
+        "Normal",
+        "Suicidal"
+      ]
+    }
+  }
+}

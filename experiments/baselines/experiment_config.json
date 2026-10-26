@@ -1,0 +1,46 @@
+{
+  "random_seed": 42,
+  "input_text_column": "clean_text",
+  "target_column": "status",
+  "train_path": "E:\\Major project\\mental-health-risk-nlp-phase1a\\repo\\data\\processed\\train.csv",
+  "val_path": "E:\\Major project\\mental-health-risk-nlp-phase1a\\repo\\data\\processed\\val.csv",
+  "test_path": "E:\\Major project\\mental-health-risk-nlp-phase1a\\repo\\data\\processed\\test.csv",
+  "valid_classes": [
+    "Anxiety",
+    "Depression",
+    "Normal",
+    "Suicidal"
+  ],
+  "model_selection_criterion": "macro_f1",
+  "model_selection_criterion_note": "Macro-F1 was chosen because the four classes are imbalanced (Normal 37%, Anxiety 11%). Macro averaging weights each class equally, penalising models that simply ignore the minority class.",
+  "tfidf": {
+    "analyzer": "word",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 3,
+    "max_df": 0.95,
+    "sublinear_tf": true,
+    "max_features": 100000,
+    "notes": "sublinear_tf=True applies log(1+tf) scaling, reducing the influence of high-frequency terms. min_df=3 removes extremely rare tokens. max_df=0.95 removes near-universal tokens. No explicit stopword list is used because negation words (no, not, never) carry emotional signal."
+  },
+  "logistic_regression": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "solver": "lbfgs",
+    "class_weight": null,
+    "notes": "class_weight=None (uniform). Class imbalance is modest (3.34:1 max ratio) and macro-F1 already penalises class neglect. If Anxiety recall is unacceptably low, balanced weighting will be evaluated as a documented second run."
+  },
+  "linear_svc": {
+    "C": 1.0,
+    "max_iter": 2000,
+    "class_weight": null,
+    "notes": "LinearSVC with hinge loss. Dual=True default suitable for n_samples > n_features which does not hold for sparse TF-IDF; dual='auto' used. class_weight=None for same reason as LR."
+  },
+  "retrain_on_train_plus_val": true,
+  "retrain_note": "After model selection on validation, the selected model is retrained on train+val combined before final test evaluation, to use all available supervised signal. The vectorizer is fitted on train+val only.",
+  "sklearn_version": "1.9.1",
+  "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0"
+}

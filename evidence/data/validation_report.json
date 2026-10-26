@@ -1,0 +1,263 @@
+{
+  "raw_dir": "E:\\Major project\\mental-health-risk-nlp-phase1a\\repo\\data\\raw",
+  "files": {
+    "mental_heath_unbanlanced.csv": {
+      "status": "ok",
+      "filename": "mental_heath_unbanlanced.csv",
+      "rows": 49612,
+      "columns": 3,
+      "column_names": [
+        "Unique_ID",
+        "text",
+        "status"
+      ],
+      "dtypes": {
+        "Unique_ID": "str",
+        "text": "str",
+        "status": "str"
+      },
+      "missing_values": {
+        "Unique_ID": 0,
+        "text": 0,
+        "status": 0
+      },
+      "duplicate_rows": 0,
+      "duplicate_texts": 667,
+      "unique_texts": 48945,
+      "empty_strings": 0,
+      "whitespace_only": 0,
+      "text_stats": {
+        "min_chars": 7,
+        "max_chars": 38785,
+        "mean_chars": 399.23,
+        "median_chars": 242.0,
+        "p95_chars": 1114.449999999997,
+        "suspiciously_short": 2,
+        "suspiciously_long": 102,
+        "short_threshold_chars": 10,
+        "long_threshold_chars": 5000
+      },
+      "label_values": [
+        "Anxiety",
+        "Depression",
+        "Normal",
+        "Suicidal"
+      ],
+      "label_counts": {
+        "Normal": 18391,
+        "Depression": 14506,
+        "Suicidal": 11212,
+        "Anxiety": 5503
+      },
+      "label_percentages": {
+        "Normal": 37.07,
+        "Depression": 29.24,
+        "Suicidal": 22.6,
+        "Anxiety": 11.09
+      },
+      "n_classes": 4,
+      "imbalance_ratio_max_over_min": 3.34,
+      "texts_with_conflicting_labels": 10,
+      "conflicting_label_examples": [
+        "All this work, all this pressure that everyone puts on you to succeed. To go to a good college, get a good job, the norm",
+        "Are my anti-depressants not working? I\u2019ve (22F) have been on anti-depressants since I was 14, but I\u2019ve never felt 100% b",
+        "I cant function anymore, my cognitive abilities are much worse than back in the days. i am emotionally unstable and cry ",
+        "I have been at home the past year... quite literally not doing anything. And that is the only way I am able to cope with",
+        "My twin betrayed me and it cost me some of my vision. I have no one to talk to besides my mom. I really want to be held,"
+      ]
+    },
+    "mental_health_combined_test.csv": {
+      "status": "ok",
+      "filename": "mental_health_combined_test.csv",
+      "rows": 992,
+      "columns": 2,
+      "column_names": [
+        "text",
+        "status"
+      ],
+      "dtypes": {
+        "text": "str",
+        "status": "str"
+      },
+      "missing_values": {
+        "text": 0,
+        "status": 0
+      },
+      "duplicate_rows": 0,
+      "duplicate_texts": 0,
+      "unique_texts": 992,
+      "empty_strings": 0,
+      "whitespace_only": 0,
+      "text_stats": {
+        "min_chars": 15,
+        "max_chars": 30192,
+        "mean_chars": 770.67,
+        "median_chars": 442.0,
+        "p95_chars": 2378.399999999999,
+        "suspiciously_short": 0,
+        "suspiciously_long": 10,
+        "short_threshold_chars": 10,
+        "long_threshold_chars": 5000
+      },
+      "label_values": [
+        "Anxiety",
+        "Depression",
+        "Normal",
+        "Suicidal"
+      ],
+      "label_counts": {
+        "Anxiety": 248,
+        "Depression": 248,
+        "Normal": 248,
+        "Suicidal": 248
+      },
+      "label_percentages": {
+        "Anxiety": 25.0,
+        "Depression": 25.0,
+        "Normal": 25.0,
+        "Suicidal": 25.0
+      },
+      "n_classes": 4,
+      "imbalance_ratio_max_over_min": 1.0,
+      "texts_with_conflicting_labels": 0,
+      "conflicting_label_examples": []
+    },
+    "mental_health_feature_engineered.csv": {
+      "status": "ok",
+      "filename": "mental_health_feature_engineered.csv",
+      "rows": 49612,
+      "columns": 21,
+      "column_names": [
+        "Unique_ID",
+        "text",
+        "status",
+        "text_length",
+        "word_count",
+        "num_urls",
+        "num_emojis",
+        "num_special_chars",
+        "num_excess_punct",
+        "avg_word_length",
+        "stopword_ratio",
+        "type_token_ratio",
+        "polarity",
+        "subjectivity",
+        "noun_ratio",
+        "verb_ratio",
+        "adj_ratio",
+        "adv_ratio",
+        "has_suicidal_keyword",
+        "has_stress_keyword",
+        "has_help_keyword"
+      ],
+      "dtypes": {
+        "Unique_ID": "str",
+        "text": "str",
+        "status": "str",
+        "text_length": "str",
+        "word_count": "str",
+        "num_urls": "str",
+        "num_emojis": "str",
+        "num_special_chars": "str",
+        "num_excess_punct": "str",
+        "avg_word_length": "str",
+        "stopword_ratio": "str",
+        "type_token_ratio": "str",
+        "polarity": "str",
+        "subjectivity": "str",
+        "noun_ratio": "str",
+        "verb_ratio": "str",
+        "adj_ratio": "str",
+        "adv_ratio": "str",
+        "has_suicidal_keyword": "str",
+        "has_stress_keyword": "str",
+        "has_help_keyword": "str"
+      },
+      "missing_values": {
+        "Unique_ID": 0,
+        "text": 0,
+        "status": 0,
+        "text_length": 0,
+        "word_count": 0,
+        "num_urls": 0,
+        "num_emojis": 0,
+        "num_special_chars": 0,
+        "num_excess_punct": 0,
+        "avg_word_length": 0,
+        "stopword_ratio": 0,
+        "type_token_ratio": 0,
+        "polarity": 0,
+        "subjectivity": 0,
+        "noun_ratio": 0,
+        "verb_ratio": 0,
+        "adj_ratio": 0,
+        "adv_ratio": 0,
+        "has_suicidal_keyword": 0,
+        "has_stress_keyword": 0,
+        "has_help_keyword": 0
+      },
+      "duplicate_rows": 0,
+      "duplicate_texts": 667,
+      "unique_texts": 48945,
+      "empty_strings": 0,
+      "whitespace_only": 0,
+      "text_stats": {
+        "min_chars": 7,
+        "max_chars": 38785,
+        "mean_chars": 399.23,
+        "median_chars": 242.0,
+        "p95_chars": 1114.449999999997,
+        "suspiciously_short": 2,
+        "suspiciously_long": 102,
+        "short_threshold_chars": 10,
+        "long_threshold_chars": 5000
+      },
+      "label_values": [
+        "Anxiety",
+        "Depression",
+        "Normal",
+        "Suicidal"
+      ],
+      "label_counts": {
+        "Normal": 18391,
+        "Depression": 14506,
+        "Suicidal": 11212,
+        "Anxiety": 5503
+      },
+      "label_percentages": {
+        "Normal": 37.07,
+        "Depression": 29.24,
+        "Suicidal": 22.6,
+        "Anxiety": 11.09
+      },
+      "n_classes": 4,
+      "imbalance_ratio_max_over_min": 3.34,
+      "texts_with_conflicting_labels": 10,
+      "conflicting_label_examples": [
+        "All this work, all this pressure that everyone puts on you to succeed. To go to a good college, get a good job, the norm",
+        "Are my anti-depressants not working? I\u2019ve (22F) have been on anti-depressants since I was 14, but I\u2019ve never felt 100% b",
+        "I cant function anymore, my cognitive abilities are much worse than back in the days. i am emotionally unstable and cry ",
+        "I have been at home the past year... quite literally not doing anything. And that is the only way I am able to cope with",
+        "My twin betrayed me and it cost me some of my vision. I have no one to talk to besides my mom. I really want to be held,"
+      ]
+    }
+  },
+  "notes": [
+    "Feature file contains columns not in the published column list: adj_ratio, adv_ratio, has_help_keyword, has_stress_keyword, has_suicidal_keyword, noun_ratio, polarity, stopword_ratio, subjectivity, type_token_ratio, verb_ratio"
+  ],
+  "leakage_precheck": {
+    "method": "exact string match after stripping surrounding whitespace",
+    "limitations": "Exact match only. Near-duplicates, paraphrases and semantically overlapping posts are NOT detected. Absence of exact overlap does not establish absence of leakage.",
+    "train_unique_texts": 48945,
+    "test_unique_texts": 992,
+    "overlapping_texts": 496,
+    "overlap_pct_of_test": 50.0,
+    "examples": [
+      "Google is not helpful what pills r good for suicide or is bleeding out with a needle betterIdk if this is the right comm",
+      "Almost time.I'm just trying to hold on, and hang in there. I just don't see much reason to though. My best friend, isn't",
+      "Social anxiety is ruining my lifeLife could be great for me. I'm young, I could be everything I want to be. I could have",
+      "I\u2019m tryingThe only thing that keeps me from killing myself is the fact that I\u2019m scared of how much it will hurt and i kn",
+      "help with political leaders alright guys I need your help for an assignment, can anyone give me an example of a Politica"
+    ]
+  }
+}

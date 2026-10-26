@@ -1,6 +1,6 @@
 # evidence/
 
-Artefacts for the research paper. **Empty by design** — nothing here yet, because no experiment has been run.
+Artefacts for the research paper, written by scripts.
 
 Every figure, table and number that appears in the paper comes from this directory, and every item here is traceable to the script that produced it.
 
@@ -57,4 +57,5 @@ These prevent the most likely integrity failure in this project — a figure tha
 
 ## Status
 
-Phase 0: empty by design. First artefacts arrive in Phase 1.
+- `data/`: data validation, preprocessing and split reports (Phase 1, `src/data_loader.py`, `src/preprocess.py`).
+- `experiments/`: Phase 2 baseline results, test classification report and confusion matrices (`src/baseline.py`, runs EXP-020/021).

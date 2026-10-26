@@ -1,12 +1,14 @@
 # Mental Health Risk NLP — dependencies
 #
-# SCOPE: Phase 0 (foundation) through Phase 2 (TF-IDF baselines) only.
+# SCOPE: Phase 0 (foundation) through Phase 2 (TF-IDF baselines) plus the local
+# Streamlit demo dashboard.
 # Packages are added when the phase that needs them begins, not in advance.
 #
 # NOT included yet, deliberately:
 #   torch, transformers        -> added in Phase 3 (BERT fine-tuning)
 #   shap, lime                 -> added in Phase 5 (explainability)
 #   fastapi, uvicorn, pydantic -> added in Phase 7 (backend)
+#   (streamlit pulls in its own web stack; it is a local demo UI, not the backend)
 #
 # Reason: torch alone is a ~2 GB install and pins CUDA/CPU build choices that
 # depend on where training actually runs (local vs Google Colab). Installing it
@@ -18,16 +20,19 @@
 #     pip freeze > requirements.lock.txt
 # and commit that file. The lock file, not this one, is the exact-reproduction record.
 #
-# Python 3.10 or later required.
+# Python 3.12 required (models/baseline_linear_svc.joblib was trained on Python
+# 3.12.10; scikit-learn 1.9.1 itself needs Python >= 3.11).
 
 # ---- Data handling ----
-pandas~=2.2.0
-numpy~=1.26.4          # held below 2.0: scikit-learn and matplotlib wheels for
-                       # Python 3.10 are most reliably built against the 1.26 ABI
+pandas~=3.1.0
+numpy>=2.0,<3         # the saved model pickle references numpy._core, which only
+                       # exists in NumPy 2.x; it cannot be loaded under NumPy 1.x
 
 # ---- Classical ML (Phase 2 baselines) ----
-scikit-learn~=1.5.0    # TF-IDF, LogisticRegression, LinearSVC, RandomForest,
-                       # train_test_split, classification_report, confusion_matrix
+scikit-learn==1.9.1    # EXACT pin: models/baseline_linear_svc.joblib was saved with
+                       # 1.9.1. Other versions raise InconsistentVersionWarning on
+                       # load, and refitting under another version selects a
+                       # different subset of tied terms at the max_features cutoff.
 
 # ---- NLP preprocessing (Phase 1) ----
 nltk~=3.9.1            # tokenisation, lemmatisation, stopword list
@@ -35,8 +40,11 @@ regex~=2024.5.15       # Unicode-aware cleaning; emoji and code-mixed text
 emoji~=2.12.0          # emoji -> descriptive text, per the preprocessing spec
 
 # ---- Plotting (Phase 1 onward) ----
-matplotlib~=3.9.0      # class distribution, length distribution, confusion matrices
+matplotlib~=3.11.0      # class distribution, length distribution, confusion matrices
 seaborn~=0.13.2        # readable confusion matrix and distribution plots
+
+# ---- Demo dashboard ----
+streamlit~=1.66.0      # local-only UI: app/streamlit_app.py
 
 # ---- Notebooks ----
 jupyterlab~=4.2.0
@@ -52,4 +60,4 @@ huggingface-hub~=0.25.0  # hf_hub_download for the primary dataset; chosen over 
 PyYAML~=6.0.1          # experiment configs under experiments/
 
 # ---- Testing ----
-pytest~=8.3.0          # validation-layer tests (Phase 1A onward)
+pytest~=9.1.0          # validation-layer tests (Phase 1A onward)

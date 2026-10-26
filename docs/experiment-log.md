@@ -71,4 +71,72 @@ Git commit:        <hash>, clean
 
 ## Log
 
-*No entries yet. The first will be written in Phase 1.*
+### EXP-001 — Stratified 80/10/10 Split and Deduplication Verification
+
+Date:              2026-10-26
+Experiment ID:     EXP-001
+Objective:         Create leakage-safe train/val/test splits with zero cross-split exact-text overlap, resolving duplicates and label contradictions.
+Dataset:           Combined raw corpus (49,612 rows) -> Clean corpus (48,934 rows). Splits: train (39,148), val (4,893), test (4,893).
+Preprocessing:     Unicode NFKC, whitespace collapse and trim; case preserved (lowercasing happens later, inside the TF-IDF vectorizer). Excluded 10 conflicting-label groups (24 rows), deduplicated 509 redundant groups (654 rows).
+Model:             N/A (Data split and validation)
+Configuration:     Class-stratified deterministic split (per-class shuffle via numpy.random.RandomState in src/preprocess.py), seed=42, ratios=0.80/0.10/0.10
+Result:            Exact normalized-text overlap across all split pairs = 0. Label distribution preserved within 0.01% of clean population. 23/23 tests passed (tests/test_data_loader.py: 17, tests/test_preprocess.py: 6; the suite at the time of this run, before Phase 2 tests were added).
+Observations:      Provider test set was found in Phase 1A to have 50.0% overlap with main set; split was reconstructed from scratch from unified clean pool to guarantee validity.
+Evidence location: evidence/data/preprocessing_report.json, docs/DATA_SPLIT_METHODOLOGY.md
+Git commit:        914480b, dirty working tree
+
+---
+
+### EXP-020 — TF-IDF Baseline Validation & Model Selection (Logistic Regression vs Linear SVC)
+
+Date:              2026-10-26
+Experiment ID:     EXP-020
+Objective:         Compare linear baselines (Logistic Regression with L-BFGS vs Linear Support Vector Classifier with hinge loss) on validation set to select best model by Macro-F1.
+Dataset:           data/processed/train.csv (39,148 rows) for training, data/processed/val.csv (4,893 rows) for validation.
+Preprocessing:     TF-IDF word n-gram (1, 2), min_df=3, max_df=0.95, sublinear_tf=True, max_features=100,000. Fitted on train only.
+Model:             (a) LogisticRegression(C=1.0, max_iter=1000, solver='lbfgs')
+                   (b) LinearSVC(C=1.0, max_iter=2000, dual='auto')
+Configuration:     Seed=42, class_weight=None, platform=Windows-11, Python 3.12.10, scikit-learn 1.9.1.
+Result:
+- Logistic Regression: Accuracy=0.7907, Macro-P=0.7886, Macro-R=0.7588, Macro-F1=0.7712, Weighted-F1=0.7879
+  - Anxiety: F1=0.7719 (P=0.8558, R=0.7030, Support=532)
+  - Depression: F1=0.7146 (P=0.7085, R=0.7209, Support=1426)
+  - Normal: F1=0.9144 (P=0.8786, R=0.9532, Support=1815)
+  - Suicidal: F1=0.6837 (P=0.7114, R=0.6580, Support=1120)
+- Linear SVC: Accuracy=0.7872, Macro-P=0.7799, Macro-R=0.7653, Macro-F1=0.7717, Weighted-F1=0.7847
+  - Anxiety: F1=0.7972 (P=0.8368, R=0.7613, Support=532)
+  - Depression: F1=0.6984 (P=0.7077, R=0.6893, Support=1426)
+  - Normal: F1=0.9168 (P=0.8859, R=0.9499, Support=1815)
+  - Suicidal: F1=0.6746 (P=0.6890, R=0.6607, Support=1120)
+Observations:      Linear SVC achieved higher Macro-F1 (0.7717 vs 0.7712), primarily due to significantly higher recall on the minority Anxiety class (76.13% vs 70.30%, F1 0.7972 vs 0.7719). Major source of error across both models is confusion between Depression and Suicidal classes (294 Suicidal samples predicted as Depression; 292 Depression samples predicted as Suicidal by LinearSVC).
+Model selected:    Linear SVC chosen based on validation Macro-F1.
+Evidence location: evidence/experiments/baseline_results.json, evidence/experiments/val_confusion_matrix_lr.png, evidence/experiments/val_confusion_matrix_svm.png
+Git commit:        914480b, dirty working tree
+
+---
+
+### EXP-021 — Phase 2 Final Test Evaluation: TF-IDF + Linear SVC
+
+Date:              2026-10-26
+Experiment ID:     EXP-021
+Objective:         Single un-peeked evaluation of the selected baseline (Linear SVC) on held-out test split, retrained on combined train+val (44,041 records) with vectorizer fit on train+val.
+Dataset:           data/processed/train.csv + data/processed/val.csv (44,041 rows) for fitting; data/processed/test.csv (4,893 rows) for evaluation.
+Preprocessing:     TF-IDF word n-gram (1, 2), min_df=3, max_df=0.95, sublinear_tf=True, max_features=100,000 (vocabulary size=100,000; the cap is binding, since train+val yields 136,935 terms after min_df/max_df). Fit on train+val only.
+Model:             LinearSVC(C=1.0, max_iter=2000, dual='auto', random_state=42)
+Configuration:     Seed=42, test split evaluated exactly once. Trained and saved with scikit-learn 1.9.1 (Python 3.12.10, Windows-11).
+Version note:      At the time of this run requirements.txt pinned scikit-learn~=1.5.0, which did not match the version used to save the model. Loading under 1.5.1 raises InconsistentVersionWarning, and refitting the vectorizer under 1.5.1 selects a different subset of the 19,902 terms tied at the max_features cutoff (count=4), so exact re-training requires scikit-learn 1.9.1. Resolved 2026-10-26: requirements.txt now pins scikit-learn==1.9.1 and numpy>=2,<3 (the pickle references numpy._core); requirements.lock.txt records the full environment. In that environment (macOS arm64, Python 3.12.6) the model loads with no warnings and reproduces the saved test confusion matrix exactly. Model SHA-256 recorded in models/README.md.
+Result:
+- Test Accuracy: 0.7981 (79.81%)
+- Test Macro Precision: 0.7939
+- Test Macro Recall:    0.7787
+- Test Macro F1:        0.7854
+- Test Weighted F1:     0.7962
+- Per-class breakdown:
+  - Anxiety:    Precision=0.8580, Recall=0.7726, F1=0.8131 (Support=532)
+  - Depression: Precision=0.7240, Recall=0.6935, F1=0.7085 (Support=1426)
+  - Normal:     Precision=0.8907, Recall=0.9477, F1=0.9183 (Support=1815)
+  - Suicidal:   Precision=0.7028, Recall=0.7009, F1=0.7018 (Support=1120)
+Observations:      Test performance aligns closely with validation expectations (macro-F1 0.7854 vs val 0.7717, benefiting modestly from +4,893 training instances). Normal remains easiest to discriminate (F1=0.9183). Anxiety achieves strong F1 (0.8131) though lexical translation artefacts remain a caveat. Confusion between Depression and Suicidal remains the primary error mode: 270 Suicidal instances misclassified as Depression (24.1% false negative on Suicidal towards Depression) and 293 Depression instances misclassified as Suicidal (20.5%).
+Model artifact:    models/baseline_linear_svc.joblib
+Evidence location: evidence/experiments/baseline_results.json, evidence/experiments/test_classification_report.csv, evidence/experiments/test_confusion_matrix.csv, evidence/experiments/test_confusion_matrix.png
+Git commit:        914480b, dirty working tree

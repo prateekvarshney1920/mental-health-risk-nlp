@@ -54,23 +54,26 @@ This section is the authoritative statement of what exists. It is deliberately c
 
 ### Currently implemented
 
-- Literature survey of seven prior studies, organised by dataset, method, finding and limitation
-- Research gap analysis (G1–G4) mapped to design elements
-- System architecture design and six-stage pipeline specification
-- Risk band specification: thresholds, borderline policy, confidence display policy
-- Scope and ethics boundary
-- A single-file HTML dashboard prototype with four views, **running on a rule-based scoring stub, not a trained model**
-- This repository foundation
+- Literature survey of seven prior studies, research gap analysis (G1–G4), architecture design, risk band specification (design only), scope and ethics boundary
+- Dataset acquisition and validation layer with leakage pre-check (`src/data_loader.py`)
+- Cleaning, duplicate and conflicting-label handling, stratified 80/10/10 split with zero cross-split text overlap (`src/preprocess.py`)
+- TF-IDF + Logistic Regression and TF-IDF + LinearSVC baselines, selection on validation macro-F1, single held-out test evaluation (`src/baseline.py`)
+- Saved baseline model (`models/baseline_linear_svc.joblib`) and evaluation evidence (`evidence/experiments/`)
+- Automated tests (`tests/`)
+
+See `docs/implementation-status.md` for the per-module status table.
+
+### Verified baseline result
+
+TF-IDF + LinearSVC, retrained on train+val, evaluated once on the 4,893-row held-out test split: accuracy 79.81%, macro-F1 78.54%, weighted-F1 79.62% (`evidence/experiments/baseline_results.json`, run EXP-021 in `docs/experiment-log.md`). LinearSVC was selected over Logistic Regression by a validation macro-F1 margin of only 0.0006. The four labels (Anxiety, Depression, Normal, Suicidal) are dataset categories, not clinical diagnoses or risk levels.
 
 ### Not yet implemented
 
-Dataset acquisition · dataset documentation · preprocessing code · exploratory data analysis · class distribution analysis · train/validation/test split · TF-IDF · Logistic Regression · SVM · Random Forest · BERT fine-tuning · model training · model evaluation · accuracy, precision, recall, F1 · confusion matrices · SHAP · LIME · backend API · database · temporal analysis on real data · model-backed dashboard · error analysis
+Per-prediction explanation · model-backed dashboard · SHAP · LIME · Random Forest · BERT fine-tuning · risk banding on model output · temporal analysis on real data · backend API · database · formal error analysis
 
 ### Explicitly future work
 
 RoBERTa and MentalBERT comparison · code-mixed Hindi–English handling · multi-axis distress profiling · global attribution bias audit · counsellor review workflow
-
-No performance figures exist for this project. Any number quoted anywhere about this system's accuracy would be unsupported.
 
 ## 6. Planned Technology Stack
 
