@@ -81,17 +81,19 @@ Everything in this table is **planned** unless the status column says otherwise.
 
 | Area | Technology | Status | Introduced in |
 |---|---|---|---|
-| Language | Python 3.10+ | In use | Phase 0 |
-| Data handling | pandas, NumPy | Installed, not yet used | Phase 1 |
-| Classical ML | scikit-learn | Installed, not yet used | Phase 2 |
-| Plotting | matplotlib | Installed, not yet used | Phase 1 |
-| NLP preprocessing | NLTK | Installed, not yet used | Phase 1 |
-| Notebooks | JupyterLab | Installed, not yet used | Phase 1 |
+| Language | Python 3.12 | In use | Phase 0 |
+| Data handling | pandas, NumPy 2.x | In use | Phase 1 |
+| Classical ML | scikit-learn 1.9.1 | In use (TF-IDF, Logistic Regression, LinearSVC) | Phase 2 |
+| Plotting | matplotlib | In use (confusion matrices) | Phase 2 |
+| NLP preprocessing | NLTK | Installed, not used (preprocessing is NFKC + whitespace only) | Phase 1 |
+| Notebooks | JupyterLab | Installed, not used | Phase 1 |
 | Deep learning | PyTorch | Planned | Phase 3 |
 | Transformers | Hugging Face Transformers | Planned | Phase 3 |
-| Explainability | SHAP, LIME | Planned | Phase 5 |
+| Explainability | Linear coefficient decomposition (`src/explain.py`) | In use | Demo |
+| Explainability | SHAP, LIME | Planned, optional | Phase 5 |
 | Backend | FastAPI | Planned | Phase 7 |
 | Database | SQLite or PostgreSQL — decision pending | Planned | Phase 7 |
+| Demo dashboard | Streamlit (local only) | In use | Demo |
 | Frontend | Plain HTML/CSS/JS or React — decision pending | Planned | Phase 8 |
 | Tooling | Git, GitHub, VS Code | In use | Phase 0 |
 
@@ -102,38 +104,43 @@ Two stack decisions are open and need the project guide's confirmation: whether 
 ```
 mental-health-risk-nlp/
 ├── README.md
-├── .gitignore
-├── requirements.txt
+├── requirements.txt              Pinned dependencies (scikit-learn 1.9.1, NumPy 2.x)
+├── requirements.lock.txt         Exact verified environment
+├── app/streamlit_app.py          Local demo dashboard
 ├── docs/
-│   ├── project-overview.md       Purpose, problem, objectives, pipeline, scope
-│   ├── architecture.md           Target architecture and current prototype
 │   ├── implementation-status.md  Module-by-module status table
-│   └── experiment-log.md         Format for recording every experiment
+│   ├── experiment-log.md         Every experiment run (EXP-001, EXP-020, EXP-021)
+│   ├── DEMO_GUIDE.md             How to run and present the demo
+│   ├── demo/                     Illustrative demo examples
+│   └── …                         Dataset card, selection, split and preprocessing decisions
 ├── data/                         Datasets (gitignored; see data/README.md)
-├── notebooks/                    Jupyter notebooks, added per phase
-├── src/                          Source modules, added per phase
-├── experiments/                  Experiment configs and run outputs
-├── tests/                        Tests, added alongside the code they cover
-└── evidence/                     Figures, tables and artefacts for the paper
+├── src/
+│   ├── data_loader.py            Dataset loading, validation, leakage pre-check
+│   ├── preprocess.py             Cleaning, deduplication, stratified split
+│   ├── baseline.py               TF-IDF baselines, selection, test evaluation
+│   ├── explain.py                Per-prediction coefficient explanations
+│   └── evidence.py               Reads saved evaluation evidence for display
+├── models/                       Saved baseline model and its checksum
+├── experiments/                  Experiment configs and validation results
+├── tests/                        Automated tests
+└── evidence/                     Generated artefacts for the paper
 ```
-
-Directories currently contain only a `README.md` explaining their intended use. Code is added when its phase begins.
 
 ## 8. Development Roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Project foundation: repository, structure, documentation | **Current** |
-| 1 | Dataset acquisition, documentation, preprocessing, EDA, splits | Next |
-| 2 | TF-IDF baselines: Logistic Regression, SVM, Random Forest | Planned |
+| 0 | Project foundation: repository, structure, documentation | Done |
+| 1 | Dataset acquisition, documentation, preprocessing, EDA, splits | Done (EDA partial) |
+| 2 | TF-IDF baselines: Logistic Regression, SVM, Random Forest | Done for LR and LinearSVC; Random Forest deferred |
 | 3 | BERT fine-tuning | Planned |
 | 4 | Risk score and banding | Planned |
-| 5 | Explainability: SHAP and LIME | Planned |
+| 5 | Explainability: SHAP and LIME | Coefficient-based per-prediction explanation done; SHAP/LIME planned |
 | 6 | Temporal analysis | Planned |
 | 7 | Backend API | Planned |
-| 8 | Dashboard | Planned |
+| 8 | Dashboard | Local Streamlit demo done; full dashboard planned |
 | 9 | Integration | Planned |
-| 10 | Evaluation and error analysis | Planned |
+| 10 | Evaluation and error analysis | Baseline evaluation done; error analysis in progress |
 | 11 | Documentation and research evidence | Planned |
 
 ## 9. Research Scope
@@ -160,26 +167,22 @@ If you are reading this and need support, please contact a qualified professiona
 
 ## 11. Reproducibility
 
-Requires Python 3.10 or later.
+Requires **Python 3.12**. The saved model needs scikit-learn **1.9.1** and NumPy **2.x**, which `requirements.txt` pins.
 
 ```bash
 git clone https://github.com/prateekvarshney1920/mental-health-risk-nlp.git
 cd mental-health-risk-nlp
 ```
 
-Create and activate a virtual environment.
+Create and activate a virtual environment. If the project sits in a cloud-synced folder (iCloud Desktop & Documents, OneDrive), create the environment outside that folder.
 
 ```bash
 # Windows (PowerShell)
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 
-# Windows (cmd)
-python -m venv .venv
-.venv\Scripts\activate.bat
-
 # Linux / macOS
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
@@ -187,17 +190,19 @@ Install dependencies and verify.
 
 ```bash
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements.txt      # or requirements.lock.txt for the exact verified environment (macOS arm64)
 
-python --version          # expect 3.10 or later
-python -c "import pandas, sklearn, nltk; print('environment ok')"
+python --version                     # expect 3.12
+python -m pytest tests/ -q
 ```
 
-After the first successful install, generate a lock file and commit it so that exact versions are recoverable:
+### Run the demo dashboard
 
 ```bash
-pip freeze > requirements.lock.txt
+streamlit run app/streamlit_app.py
 ```
+
+The app runs locally on http://localhost:8501. See `docs/DEMO_GUIDE.md` for the demo flow, the five illustrative examples and troubleshooting.
 
 Reproducibility commitments for later phases: a fixed random seed recorded with every experiment, split files committed as data rather than regenerated ad hoc, every figure traceable to the script that produced it, and one row in `docs/experiment-log.md` per training run.
 

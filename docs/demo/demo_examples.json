@@ -1,0 +1,35 @@
+{
+  "note": "Illustrative examples written for the demonstration. They are not taken from the training, validation or test data, are not real people's posts, and are not clinically validated. 'observed' records what the saved model (SHA-256 ec8004a2...2675) returned on 2026-10-26; it describes the model's behaviour, not the correct answer.",
+  "examples": [
+    {
+      "id": 1,
+      "purpose": "Clear Anxiety-category case",
+      "text": "My exams start next week and I feel restless all the time. My heart races and I keep worrying that something bad will happen.",
+      "observed": {"predicted": "Anxiety", "runner_up": "Suicidal", "score_margin": 1.870, "top_terms": ["restless", "worrying", "feel restless"]}
+    },
+    {
+      "id": 2,
+      "purpose": "Depression-category case; shows that common function words can carry weight in a bag-of-words model",
+      "text": "For months I have felt empty and tired. I stopped enjoying the things I used to love and most days I don't want to get out of bed.",
+      "observed": {"predicted": "Depression", "runner_up": "Normal", "score_margin": 0.501, "top_terms": ["and", "of bed", "to"]}
+    },
+    {
+      "id": 3,
+      "purpose": "Everyday Normal-category text",
+      "text": "Just finished a long run and made pasta with my roommate. Looking forward to the match this weekend!",
+      "observed": {"predicted": "Normal", "runner_up": "Depression", "score_margin": 0.871, "top_terms": ["just finished", "to the", "weekend"]}
+    },
+    {
+      "id": 4,
+      "purpose": "Suicidal-category case (non-graphic wording); use to discuss the Depression/Suicidal overlap and why this is not a risk assessment",
+      "text": "I don't see a way out anymore. I have been thinking that everyone would be better off without me.",
+      "observed": {"predicted": "Suicidal", "runner_up": "Normal", "score_margin": 0.716, "top_terms": ["without me", "see way", "anymore"]}
+    },
+    {
+      "id": 5,
+      "purpose": "Limitation case: anxious-sounding text scored Normal by a near-tie; shows the large Normal intercept and why decision scores matter",
+      "text": "I keep worrying about everything and my heart races before exams.",
+      "observed": {"predicted": "Normal", "runner_up": "Anxiety", "score_margin": 0.013, "top_terms": ["races", "heart races", "and my"]}
+    }
+  ]
+}
