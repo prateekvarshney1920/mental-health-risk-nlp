@@ -1,0 +1,16 @@
+# Local demo settings: listen on this machine only, make no outbound calls.
+[browser]
+gatherUsageStats = false
+serverAddress = "localhost"
+
+[server]
+address = "localhost"
+headless = true
+runOnSave = false
+
+[client]
+# Hide the "Deploy" button; this demo is local only.
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
