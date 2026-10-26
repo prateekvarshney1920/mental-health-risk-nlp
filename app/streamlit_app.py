@@ -331,8 +331,11 @@ with tab_about:
     st.subheader("Limitations")
     st.markdown(
         "- **Possible translation artefact in Anxiety.** Some Anxiety texts read like "
-        "machine translation (a few untranslated Indonesian words were found). This is "
-        "unresolved, and Anxiety results and explanations should be read with caution.\n"
+        "machine translation. Untranslated Indonesian words are rare (4 of 5,325 texts), "
+        "but the word *restless* is about 44 times more frequent in Anxiety than in "
+        "Depression and is the model's strongest Anxiety cue. This is unresolved, and "
+        "Anxiety results and explanations should be read with caution "
+        "(docs/ANXIETY_ARTIFACT_INVESTIGATION.md).\n"
         "- **Upstream licensing and provenance are not verified.** The licences of the "
         "three source datasets have not been checked against the originals.\n"
         "- **Single dataset, single run.** No external validation, and no confidence "

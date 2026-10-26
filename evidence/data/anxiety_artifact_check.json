@@ -1,0 +1,130 @@
+{
+  "description": "Aggregate signals of a possible machine-translation artefact in the Anxiety class. Measured on all usable rows. No data was removed or relabelled.",
+  "rows_analysed": 48934,
+  "indonesian_markers": [
+    "yang",
+    "tidak",
+    "aku",
+    "kamu",
+    "nggak",
+    "gak",
+    "banget",
+    "bgt",
+    "sih",
+    "aja",
+    "udah",
+    "gimana",
+    "kenapa",
+    "gamau",
+    "gundah",
+    "gulana",
+    "gelisah",
+    "bgsd",
+    "ngde",
+    "wehhh",
+    "sekali",
+    "karena",
+    "dengan",
+    "untuk"
+  ],
+  "per_class": {
+    "Anxiety": {
+      "n_texts": 5325,
+      "share_with_indonesian_marker": 0.0007511737089201878,
+      "share_with_2plus_distinct_markers": 0.00018779342723004695,
+      "indonesian_marker_text_counts": {
+        "gamau": 1,
+        "gundah": 1,
+        "gulana": 1,
+        "bgsd": 1,
+        "ngde": 1,
+        "wehhh": 1
+      },
+      "share_with_x_and_x_repetition": 0.031549295774647886,
+      "share_with_restless": 0.05276995305164319,
+      "word_count_median": 98.0,
+      "word_count_p10": 20.0,
+      "word_count_p90": 229.0
+    },
+    "Depression": {
+      "n_texts": 14258,
+      "share_with_indonesian_marker": 0.00021040819189227102,
+      "share_with_2plus_distinct_markers": 0.0,
+      "indonesian_marker_text_counts": {
+        "aku": 1,
+        "sih": 1,
+        "dengan": 1
+      },
+      "share_with_x_and_x_repetition": 0.03303408612708655,
+      "share_with_restless": 0.0011923130873895357,
+      "word_count_median": 88.0,
+      "word_count_p10": 24.0,
+      "word_count_p90": 203.0
+    },
+    "Normal": {
+      "n_texts": 18151,
+      "share_with_indonesian_marker": 0.0007162139827006776,
+      "share_with_2plus_distinct_markers": 0.0,
+      "indonesian_marker_text_counts": {
+        "yang": 2,
+        "aku": 1,
+        "kamu": 1,
+        "bgt": 3,
+        "aja": 2,
+        "udah": 1,
+        "gamau": 1,
+        "bgsd": 2
+      },
+      "share_with_x_and_x_repetition": 0.004462564046058068,
+      "share_with_restless": 5.509338328466751e-05,
+      "word_count_median": 12.0,
+      "word_count_p10": 4.0,
+      "word_count_p90": 57.0
+    },
+    "Suicidal": {
+      "n_texts": 11200,
+      "share_with_indonesian_marker": 0.0,
+      "share_with_2plus_distinct_markers": 0.0,
+      "indonesian_marker_text_counts": {},
+      "share_with_x_and_x_repetition": 0.037767857142857145,
+      "share_with_restless": 0.0005357142857142857,
+      "word_count_median": 81.0,
+      "word_count_p10": 20.0,
+      "word_count_p90": 212.0
+    }
+  },
+  "unique_id_ranges": {
+    "Anxiety": {
+      "min": 0.0,
+      "max": 52840.0,
+      "median": 34937.5
+    },
+    "Depression": {
+      "min": 6982.0,
+      "max": 48060.0,
+      "median": 22213.0
+    },
+    "Normal": {
+      "min": 733.0,
+      "max": 45393.0,
+      "median": 30779.0
+    },
+    "Suicidal": {
+      "min": 6987.0,
+      "max": 37657.0,
+      "median": 17783.5
+    }
+  },
+  "test_recall_by_restless": {
+    "note": "Post-hoc, test split, saved model predictions only; not used for any model choice.",
+    "anxiety_test_texts": 532,
+    "with_restless": {
+      "n": 31,
+      "recall": 1.0
+    },
+    "without_restless": {
+      "n": 501,
+      "recall": 0.7584830339321357
+    }
+  }
+}

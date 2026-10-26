@@ -54,11 +54,14 @@ This section is the authoritative statement of what exists. It is deliberately c
 
 ### Currently implemented
 
-- Literature survey of seven prior studies, research gap analysis (G1–G4), architecture design, risk band specification (design only), scope and ethics boundary
+- Architecture design (`docs/architecture.md`) and scope and ethics boundary. The literature survey, gap analysis (G1–G4) and risk band specification are in the project synopsis, which is not in this repository
 - Dataset acquisition and validation layer with leakage pre-check (`src/data_loader.py`)
 - Cleaning, duplicate and conflicting-label handling, stratified 80/10/10 split with zero cross-split text overlap (`src/preprocess.py`)
 - TF-IDF + Logistic Regression and TF-IDF + LinearSVC baselines, selection on validation macro-F1, single held-out test evaluation (`src/baseline.py`)
 - Saved baseline model (`models/baseline_linear_svc.joblib`) and evaluation evidence (`evidence/experiments/`)
+- Per-prediction explanation by exact linear decomposition (`src/explain.py`)
+- Local Streamlit demo dashboard (`app/streamlit_app.py`, `docs/DEMO_GUIDE.md`)
+- Depression ↔ Suicidal error analysis (`docs/ERROR_ANALYSIS.md`) and Anxiety translation-artefact check (`docs/ANXIETY_ARTIFACT_INVESTIGATION.md`)
 - Automated tests (`tests/`)
 
 See `docs/implementation-status.md` for the per-module status table.
@@ -69,7 +72,7 @@ TF-IDF + LinearSVC, retrained on train+val, evaluated once on the 4,893-row held
 
 ### Not yet implemented
 
-Per-prediction explanation · model-backed dashboard · SHAP · LIME · Random Forest · BERT fine-tuning · risk banding on model output · temporal analysis on real data · backend API · database · formal error analysis
+SHAP · LIME · Random Forest · BERT fine-tuning · risk banding on model output · temporal analysis on real data · backend API · database
 
 ### Explicitly future work
 
@@ -140,7 +143,7 @@ mental-health-risk-nlp/
 | 7 | Backend API | Planned |
 | 8 | Dashboard | Local Streamlit demo done; full dashboard planned |
 | 9 | Integration | Planned |
-| 10 | Evaluation and error analysis | Baseline evaluation done; error analysis in progress |
+| 10 | Evaluation and error analysis | Baseline evaluation and error analysis done |
 | 11 | Documentation and research evidence | Planned |
 
 ## 9. Research Scope

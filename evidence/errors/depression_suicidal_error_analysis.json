@@ -1,0 +1,437 @@
+{
+  "description": "Post-hoc analysis of Depression <-> Suicidal errors made by the saved TF-IDF + LinearSVC model on the held-out test split. Not used for model selection. Sample rows are identified by test.csv row position and a text hash; no text is stored.",
+  "test_rows": 4893,
+  "seed": 42,
+  "directions": {
+    "Depression->Suicidal": {
+      "n_true": 1426,
+      "n_errors": 293,
+      "error_rate": 0.20546984572230015,
+      "score_gap": {
+        "median": 0.5383648678258496,
+        "share_below_0.25": 0.24232081911262798,
+        "share_below_0.5": 0.47440273037542663
+      },
+      "word_count_median": {
+        "misclassified": 96.0,
+        "correct": 91.0
+      },
+      "top_terms_towards_wrong_class": [
+        {
+          "term": "suicide",
+          "summed_score_shift": 13.168
+        },
+        {
+          "term": "kill",
+          "summed_score_shift": 10.684
+        },
+        {
+          "term": "die",
+          "summed_score_shift": 9.125
+        },
+        {
+          "term": "suicidal",
+          "summed_score_shift": 8.596
+        },
+        {
+          "term": "do it",
+          "summed_score_shift": 7.754
+        },
+        {
+          "term": "kill myself",
+          "summed_score_shift": 6.823
+        },
+        {
+          "term": "was",
+          "summed_score_shift": 6.795
+        },
+        {
+          "term": "going to",
+          "summed_score_shift": 6.25
+        },
+        {
+          "term": "want",
+          "summed_score_shift": 5.85
+        },
+        {
+          "term": "am",
+          "summed_score_shift": 5.664
+        },
+        {
+          "term": "anymore",
+          "summed_score_shift": 5.635
+        },
+        {
+          "term": "end",
+          "summed_score_shift": 5.457
+        },
+        {
+          "term": "want to",
+          "summed_score_shift": 4.526
+        },
+        {
+          "term": "would",
+          "summed_score_shift": 4.202
+        },
+        {
+          "term": "has",
+          "summed_score_shift": 4.187
+        }
+      ],
+      "sample_rows": [
+        {
+          "test_row": 108,
+          "text_sha256_12": "26bd7be26392",
+          "word_count": 48,
+          "score_gap": 0.4794,
+          "top_terms_towards_predicted": [
+            "tired of",
+            "because am",
+            "harder",
+            "things just",
+            "be hated"
+          ]
+        },
+        {
+          "test_row": 687,
+          "text_sha256_12": "d0b0ae9360f4",
+          "word_count": 64,
+          "score_gap": 0.2536,
+          "top_terms_towards_predicted": [
+            "kill",
+            "kill myself",
+            "for wanting",
+            "shouting",
+            "thoughts"
+          ]
+        },
+        {
+          "test_row": 1455,
+          "text_sha256_12": "9b838e430c28",
+          "word_count": 20,
+          "score_gap": 1.0782,
+          "top_terms_towards_predicted": [
+            "suicide",
+            "suicide is",
+            "if they",
+            "continue to",
+            "the because"
+          ]
+        },
+        {
+          "test_row": 1579,
+          "text_sha256_12": "2c943bc0c3b3",
+          "word_count": 16,
+          "score_gap": 0.0558,
+          "top_terms_towards_predicted": [
+            "need help",
+            "want",
+            "want to",
+            "help",
+            "be happy"
+          ]
+        },
+        {
+          "test_row": 1949,
+          "text_sha256_12": "ff0b73de24a0",
+          "word_count": 106,
+          "score_gap": 0.0992,
+          "top_terms_towards_predicted": [
+            "stop do",
+            "fucking kill",
+            "not just",
+            "kill",
+            "hate living"
+          ]
+        },
+        {
+          "test_row": 2030,
+          "text_sha256_12": "f80509454fc9",
+          "word_count": 240,
+          "score_gap": 0.3648,
+          "top_terms_towards_predicted": [
+            "end my",
+            "and used",
+            "means",
+            "id",
+            "think ill"
+          ]
+        },
+        {
+          "test_row": 2245,
+          "text_sha256_12": "25988458161b",
+          "word_count": 59,
+          "score_gap": 0.3314,
+          "top_terms_towards_predicted": [
+            "killing myself",
+            "of killing",
+            "to many",
+            "killing",
+            "leaving"
+          ]
+        },
+        {
+          "test_row": 2746,
+          "text_sha256_12": "86132ab9dfb3",
+          "word_count": 12,
+          "score_gap": 0.0141,
+          "top_terms_towards_predicted": [
+            "not take",
+            "doctors",
+            "seriously",
+            "as",
+            "health as"
+          ]
+        },
+        {
+          "test_row": 3609,
+          "text_sha256_12": "18b796d70966",
+          "word_count": 244,
+          "score_gap": 1.3958,
+          "top_terms_towards_predicted": [
+            "suicide",
+            "hang myself",
+            "kill",
+            "am coward",
+            "cannot stand"
+          ]
+        },
+        {
+          "test_row": 4391,
+          "text_sha256_12": "08e912b9c7da",
+          "word_count": 14,
+          "score_gap": 0.9961,
+          "top_terms_towards_predicted": [
+            "end it",
+            "end",
+            "to end",
+            "not wake",
+            "wake"
+          ]
+        }
+      ]
+    },
+    "Suicidal->Depression": {
+      "n_true": 1120,
+      "n_errors": 270,
+      "error_rate": 0.24107142857142858,
+      "score_gap": {
+        "median": 0.5083060921460768,
+        "share_below_0.25": 0.26666666666666666,
+        "share_below_0.5": 0.4888888888888889
+      },
+      "word_count_median": {
+        "misclassified": 90.0,
+        "correct": 84.0
+      },
+      "top_terms_towards_wrong_class": [
+        {
+          "term": "depression",
+          "summed_score_shift": 31.685
+        },
+        {
+          "term": "and",
+          "summed_score_shift": 30.893
+        },
+        {
+          "term": "to",
+          "summed_score_shift": 25.522
+        },
+        {
+          "term": "feel",
+          "summed_score_shift": 15.565
+        },
+        {
+          "term": "just",
+          "summed_score_shift": 15.111
+        },
+        {
+          "term": "but",
+          "summed_score_shift": 12.821
+        },
+        {
+          "term": "depressed",
+          "summed_score_shift": 11.154
+        },
+        {
+          "term": "that",
+          "summed_score_shift": 9.537
+        },
+        {
+          "term": "it",
+          "summed_score_shift": 8.84
+        },
+        {
+          "term": "in",
+          "summed_score_shift": 8.677
+        },
+        {
+          "term": "for",
+          "summed_score_shift": 8.583
+        },
+        {
+          "term": "like",
+          "summed_score_shift": 8.548
+        },
+        {
+          "term": "of",
+          "summed_score_shift": 8.25
+        },
+        {
+          "term": "even",
+          "summed_score_shift": 7.679
+        },
+        {
+          "term": "with",
+          "summed_score_shift": 6.189
+        }
+      ],
+      "sample_rows": [
+        {
+          "test_row": 193,
+          "text_sha256_12": "8dab84a42e43",
+          "word_count": 99,
+          "score_gap": 0.7397,
+          "top_terms_towards_predicted": [
+            "desire to",
+            "its like",
+            "say this",
+            "feel",
+            "to"
+          ]
+        },
+        {
+          "test_row": 961,
+          "text_sha256_12": "a131e3f7c87c",
+          "word_count": 191,
+          "score_gap": 1.3178,
+          "top_terms_towards_predicted": [
+            "how do",
+            "and",
+            "my texts",
+            "help the",
+            "but"
+          ]
+        },
+        {
+          "test_row": 1238,
+          "text_sha256_12": "7ba94f44d74e",
+          "word_count": 85,
+          "score_gap": 0.5289,
+          "top_terms_towards_predicted": [
+            "dead do",
+            "mood",
+            "its really",
+            "really think",
+            "and"
+          ]
+        },
+        {
+          "test_row": 1706,
+          "text_sha256_12": "cbb0b61678f4",
+          "word_count": 116,
+          "score_gap": 0.2481,
+          "top_terms_towards_predicted": [
+            "depression",
+            "boring",
+            "slave to",
+            "forever do",
+            "even"
+          ]
+        },
+        {
+          "test_row": 2592,
+          "text_sha256_12": "c4b7e1fe4cc1",
+          "word_count": 143,
+          "score_gap": 1.2745,
+          "top_terms_towards_predicted": [
+            "depression",
+            "depressed",
+            "my depression",
+            "and",
+            "am depressed"
+          ]
+        },
+        {
+          "test_row": 3374,
+          "text_sha256_12": "dc3d066e141f",
+          "word_count": 54,
+          "score_gap": 0.675,
+          "top_terms_towards_predicted": [
+            "feel",
+            "this way",
+            "myself as",
+            "to",
+            "else feel"
+          ]
+        },
+        {
+          "test_row": 3714,
+          "text_sha256_12": "55b22144f708",
+          "word_count": 59,
+          "score_gap": 0.9719,
+          "top_terms_towards_predicted": [
+            "zero",
+            "motivation",
+            "to",
+            "study",
+            "even"
+          ]
+        },
+        {
+          "test_row": 3924,
+          "text_sha256_12": "f0ad40f4b78c",
+          "word_count": 122,
+          "score_gap": 0.7381,
+          "top_terms_towards_predicted": [
+            "depressed",
+            "my place",
+            "and",
+            "issue",
+            "literally"
+          ]
+        },
+        {
+          "test_row": 4442,
+          "text_sha256_12": "6251eec67fb2",
+          "word_count": 148,
+          "score_gap": 0.3021,
+          "top_terms_towards_predicted": [
+            "depressed",
+            "sleep am",
+            "and",
+            "childhood",
+            "the better"
+          ]
+        },
+        {
+          "test_row": 4694,
+          "text_sha256_12": "b61c768303a9",
+          "word_count": 39,
+          "score_gap": 1.2568,
+          "top_terms_towards_predicted": [
+            "feel",
+            "my week",
+            "like doing",
+            "day",
+            "repeat"
+          ]
+        }
+      ]
+    }
+  },
+  "keyword_overlap_by_true_class": {
+    "Depression": {
+      "depression_words": 0.35133239831697055,
+      "suicide_words": 0.14516129032258066
+    },
+    "Suicidal": {
+      "depression_words": 0.11160714285714286,
+      "suicide_words": 0.41160714285714284
+    }
+  },
+  "keyword_patterns": {
+    "depression_words": "\\bdepress(ed|ion|ing|ive)?\\b",
+    "suicide_words": "\\bsuicid(e|al)\\b|\\bkill myself\\b|\\bend(ing)? (my|it) (life|all)\\b|\\bwant to die\\b"
+  }
+}

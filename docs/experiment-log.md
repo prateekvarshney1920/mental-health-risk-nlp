@@ -77,7 +77,7 @@ Date:              2026-10-26
 Experiment ID:     EXP-001
 Objective:         Create leakage-safe train/val/test splits with zero cross-split exact-text overlap, resolving duplicates and label contradictions.
 Dataset:           Combined raw corpus (49,612 rows) -> Clean corpus (48,934 rows). Splits: train (39,148), val (4,893), test (4,893).
-Preprocessing:     Unicode NFKC, whitespace collapse and trim; case preserved (lowercasing happens later, inside the TF-IDF vectorizer). Excluded 10 conflicting-label groups (24 rows), deduplicated 509 redundant groups (654 rows).
+Preprocessing:     Unicode NFKC, whitespace collapse and trim; case preserved (lowercasing happens later, inside the TF-IDF vectorizer). Excluded 10 conflicting-label groups (24 rows), deduplicated 511 consistent-label duplicate groups (1,165 rows; 654 redundant rows removed).
 Model:             N/A (Data split and validation)
 Configuration:     Class-stratified deterministic split (per-class shuffle via numpy.random.RandomState in src/preprocess.py), seed=42, ratios=0.80/0.10/0.10
 Result:            Exact normalized-text overlap across all split pairs = 0. Label distribution preserved within 0.01% of clean population. 23/23 tests passed (tests/test_data_loader.py: 17, tests/test_preprocess.py: 6; the suite at the time of this run, before Phase 2 tests were added).
@@ -140,3 +140,35 @@ Observations:      Test performance aligns closely with validation expectations 
 Model artifact:    models/baseline_linear_svc.joblib
 Evidence location: evidence/experiments/baseline_results.json, evidence/experiments/test_classification_report.csv, evidence/experiments/test_confusion_matrix.csv, evidence/experiments/test_confusion_matrix.png
 Git commit:        914480b, dirty working tree
+
+---
+
+### EXP-002 — Anxiety-Class Translation-Artefact Check
+
+Date:              2026-10-26
+Experiment ID:     EXP-002
+Objective:         Measure the suspected machine-translation artefact in the Anxiety class on all usable rows, instead of relying on a reading of preview rows.
+Dataset:           data/processed/train.csv + val.csv + test.csv (48,934 rows). Post-hoc recall check on test.csv only.
+Preprocessing:     None beyond Phase 1 cleaning. No rows removed or relabelled.
+Model:             None trained. Saved models/baseline_linear_svc.joblib used for the post-hoc recall check only.
+Configuration:     Fixed Indonesian marker list (src/anxiety_artifact_check.py), "X and X" repetition regex, keyword "restless". scikit-learn 1.9.1, Python 3.12.6, macOS arm64.
+Result:            Indonesian markers in 4 of 5,325 Anxiety texts (0.08%), versus 13 of 18,151 Normal texts. "X and X" repetition: Anxiety 3.15%, Depression 3.30%, Suicidal 3.78%, Normal 0.45%. "restless": Anxiety 5.28%, Depression 0.12%, Suicidal 0.05%, Normal 0.01%. Test Anxiety recall: 100% with "restless" (n=31), 75.8% without (n=501).
+Observations:      Overt untranslated text is negligible, and the repetition pattern is not specific to Anxiety. "restless" is a strong class-specific cue the model relies on, consistent with a translation artefact or source-specific vocabulary; the data cannot separate the two. 9,600 raw rows (19.4%) have no Unique_ID, and there is no source column, so rows cannot be traced upstream. Status: unresolved but bounded.
+Evidence location: evidence/data/anxiety_artifact_check.json, docs/ANXIETY_ARTIFACT_INVESTIGATION.md
+Git commit:        cd3879e, dirty working tree (script added in the same session; committed with this entry)
+
+---
+
+### EXP-120 — Depression ↔ Suicidal Error Analysis (TF-IDF + LinearSVC)
+
+Date:              2026-10-26
+Experiment ID:     EXP-120
+Objective:         Characterise the main error mode of the saved baseline on the held-out test split.
+Dataset:           data/processed/test.csv (4,893 rows). Post-hoc; not used for model selection or tuning.
+Preprocessing:     As EXP-021.
+Model:             Saved models/baseline_linear_svc.joblib (SHA-256 ec8004a2…2675), per-term contributions from src/explain.py.
+Configuration:     Sample of 10 errors per direction, seed=42, identified by test.csv row position and text hash. scikit-learn 1.9.1, Python 3.12.6, macOS arm64.
+Result:            Depression→Suicidal 293/1,426 (20.5%); Suicidal→Depression 270/1,120 (24.1%); together 57% of the 988 test errors. Median wrong-minus-true score gap 0.54 and 0.51; 24–27% of these errors have a gap below 0.25. 14.5% of Depression-labelled texts contain suicide phrases, and 11.2% of Suicidal-labelled texts mention depression.
+Observations:      Errors towards Suicidal are driven by explicit suicide vocabulary; errors towards Depression by depression vocabulary and frequent function words. The labels overlap in content, and some errors look like label ambiguity (judgement from a small sample, not annotated). Length is not a factor.
+Evidence location: evidence/errors/depression_suicidal_error_analysis.json, docs/ERROR_ANALYSIS.md
+Git commit:        cd3879e, dirty working tree (script added in the same session; committed with this entry)

@@ -1,8 +1,8 @@
 # Dataset Card
 
-Phase 1A · Prepared 2 October 2026 · **Dataset not yet downloaded**
+Phase 1A · Prepared 2 October 2026 · Updated 26 October 2026 with measurements from the downloaded files (`evidence/data/validation_report.json`, `evidence/data/preprocessing_report.json`)
 
-Fields marked **[NOT VERIFIED]** could not be checked because the environment used for this phase blocks `huggingface.co`. They are filled by running `src/data_loader.py` on a machine with network access.
+Fields marked **[NOT VERIFIED]** could not be checked against the source. Measured values come from the local copies, whose SHA-256 checksums are recorded in `evidence/data/preprocessing_report.json`.
 
 | Field | Value | Status |
 |---|---|---|
@@ -16,8 +16,8 @@ Fields marked **[NOT VERIFIED]** could not be checked because the environment us
 | Language | Tagged English. See the translation-artefact note in `DATASET_SELECTION.md` §5 | Source fact + inference |
 | Task | 4-class text classification | Source fact |
 | Labels | `Suicidal`, `Depression`, `Anxiety`, `Normal` | Source fact |
-| Record count | Reported 48,945 (main) + 992 (test). Actual: **[NOT VERIFIED]** | Reported only |
-| Columns | Reported `text`, `status` for the two main files. Actual: **[NOT VERIFIED]** | Reported only |
+| Record count | Reported 48,945 (main) + 992 (test). Measured: main file 49,612 rows with 48,945 unique texts; test file 992 rows | Measured |
+| Columns | Main file: `Unique_ID`, `text`, `status`. Test file: `text`, `status`. **9,600 main-file rows (19.4%) have an empty `Unique_ID`**, so rows cannot all be traced by ID | Measured |
 | Total size | Reported 50.1 MB across the repository | Source fact |
 | Downloads | Page reported 333 downloads in the preceding month, as observed 2 Oct 2026 | Source fact |
 
