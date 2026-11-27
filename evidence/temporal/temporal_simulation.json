@@ -1,0 +1,2074 @@
+{
+  "timestamp_utc": "2026-11-27T05:00:14.523909+00:00",
+  "experiment_id": "EXP-100",
+  "status": "EXPERIMENTAL. Synthetic sessions from independent posts; not real user histories.",
+  "design": {
+    "sessions_per_scenario": 2000,
+    "length": 20,
+    "shift_at_entry": 11,
+    "miss_penalty": 11,
+    "alphas": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "deltas": [
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4
+    ],
+    "seed": 42,
+    "scenarios": {
+      "stable_normal": [
+        "Normal",
+        "Normal"
+      ],
+      "stable_anxiety": [
+        "Anxiety",
+        "Anxiety"
+      ],
+      "stable_depression": [
+        "Depression",
+        "Depression"
+      ],
+      "stable_suicidal": [
+        "Suicidal",
+        "Suicidal"
+      ],
+      "normal_to_depression": [
+        "Normal",
+        "Depression"
+      ],
+      "normal_to_suicidal": [
+        "Normal",
+        "Suicidal"
+      ],
+      "depression_to_suicidal": [
+        "Depression",
+        "Suicidal"
+      ]
+    },
+    "selection_rule": "Among (alpha, delta) with false-alarm rate <= 10% in each of stable_normal, stable_anxiety, stable_depression, lowest mean delay over normal_to_depression, normal_to_suicidal, depression_to_suicidal (miss = 11); ties to larger alpha, then smaller delta. Out-of-fold only."
+  },
+  "pool_sizes": {
+    "test": {
+      "Anxiety": 532,
+      "Depression": 1426,
+      "Normal": 1815,
+      "Suicidal": 1120
+    }
+  },
+  "chosen": {
+    "alpha": 0.2,
+    "delta": 0.25
+  },
+  "oof_chosen": {
+    "stable_normal": {
+      "false_alarm_rate": 0.015
+    },
+    "stable_anxiety": {
+      "false_alarm_rate": 0.0565
+    },
+    "stable_depression": {
+      "false_alarm_rate": 0.0865
+    },
+    "stable_suicidal": {
+      "false_alarm_rate": 0.1505
+    },
+    "normal_to_depression": {
+      "detected_rate": 0.9995,
+      "mean_delay": 2.806,
+      "median_delay_detected": 3.0
+    },
+    "normal_to_suicidal": {
+      "detected_rate": 1.0,
+      "mean_delay": 2.1615,
+      "median_delay_detected": 2.0
+    },
+    "depression_to_suicidal": {
+      "detected_rate": 0.4155,
+      "mean_delay": 8.9895,
+      "median_delay_detected": 6.0
+    },
+    "max_false_alarm_constrained": 0.0865,
+    "mean_delay_shift_scenarios": 4.652333333333334
+  },
+  "test_chosen": {
+    "stable_normal": {
+      "false_alarm_rate": 0.0255
+    },
+    "stable_anxiety": {
+      "false_alarm_rate": 0.038
+    },
+    "stable_depression": {
+      "false_alarm_rate": 0.0825
+    },
+    "stable_suicidal": {
+      "false_alarm_rate": 0.1435
+    },
+    "normal_to_depression": {
+      "detected_rate": 0.999,
+      "mean_delay": 2.834,
+      "median_delay_detected": 3.0
+    },
+    "normal_to_suicidal": {
+      "detected_rate": 1.0,
+      "mean_delay": 2.1255,
+      "median_delay_detected": 2.0
+    },
+    "depression_to_suicidal": {
+      "detected_rate": 0.4845,
+      "mean_delay": 8.6225,
+      "median_delay_detected": 6.0
+    },
+    "max_false_alarm_constrained": 0.0825,
+    "mean_delay_shift_scenarios": 4.527333333333334
+  },
+  "oof_no_smoothing_same_delta": {
+    "stable_normal": {
+      "false_alarm_rate": 0.8195
+    },
+    "stable_anxiety": {
+      "false_alarm_rate": 0.7805
+    },
+    "stable_depression": {
+      "false_alarm_rate": 0.9925
+    },
+    "stable_suicidal": {
+      "false_alarm_rate": 0.9995
+    },
+    "normal_to_depression": {
+      "detected_rate": 0.999,
+      "mean_delay": 1.181,
+      "median_delay_detected": 1.0
+    },
+    "normal_to_suicidal": {
+      "detected_rate": 1.0,
+      "mean_delay": 1.0935,
+      "median_delay_detected": 1.0
+    },
+    "depression_to_suicidal": {
+      "detected_rate": 0.9855,
+      "mean_delay": 2.437,
+      "median_delay_detected": 2.0
+    },
+    "max_false_alarm_constrained": 0.9925,
+    "mean_delay_shift_scenarios": 1.5704999999999998
+  },
+  "oof_grid": {
+    "0.1|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0205
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.078
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.1135
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.185
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9975,
+        "mean_delay": 3.0975,
+        "median_delay_detected": 3.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 2.41,
+        "median_delay_detected": 2.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.502,
+        "mean_delay": 8.5395,
+        "median_delay_detected": 6.0
+      },
+      "max_false_alarm_constrained": 0.1135,
+      "mean_delay_shift_scenarios": 4.682333333333333
+    },
+    "0.1|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0025
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.058
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.069
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.1185
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.987,
+        "mean_delay": 4.4185,
+        "median_delay_detected": 4.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9985,
+        "mean_delay": 3.3045,
+        "median_delay_detected": 3.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.225,
+        "mean_delay": 10.006,
+        "median_delay_detected": 7.0
+      },
+      "max_false_alarm_constrained": 0.069,
+      "mean_delay_shift_scenarios": 5.909666666666666
+    },
+    "0.1|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.047
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.052
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.0815
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9615,
+        "mean_delay": 5.876,
+        "median_delay_detected": 5.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.995,
+        "mean_delay": 4.3105,
+        "median_delay_detected": 4.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.0895,
+        "mean_delay": 10.547,
+        "median_delay_detected": 6.0
+      },
+      "max_false_alarm_constrained": 0.052,
+      "mean_delay_shift_scenarios": 6.9111666666666665
+    },
+    "0.1|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.031
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.037
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.063
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.901,
+        "mean_delay": 7.435,
+        "median_delay_detected": 7.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.984,
+        "mean_delay": 5.4285,
+        "median_delay_detected": 5.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.061,
+        "mean_delay": 10.643,
+        "median_delay_detected": 5.0
+      },
+      "max_false_alarm_constrained": 0.037,
+      "mean_delay_shift_scenarios": 7.8355
+    },
+    "0.1|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0195
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.027
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.0495
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.735,
+        "mean_delay": 9.071,
+        "median_delay_detected": 8.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9575,
+        "mean_delay": 6.637,
+        "median_delay_detected": 6.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.0545,
+        "mean_delay": 10.671,
+        "median_delay_detected": 5.0
+      },
+      "max_false_alarm_constrained": 0.027,
+      "mean_delay_shift_scenarios": 8.793
+    },
+    "0.1|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0055
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.0175
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.0395
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.3365,
+        "mean_delay": 10.418,
+        "median_delay_detected": 9.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.8885,
+        "mean_delay": 7.9505,
+        "median_delay_detected": 7.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.0395,
+        "mean_delay": 10.7785,
+        "median_delay_detected": 5.0
+      },
+      "max_false_alarm_constrained": 0.0175,
+      "mean_delay_shift_scenarios": 9.715666666666666
+    },
+    "0.2|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.2735
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.1085
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.37
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.4345
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.7305,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.3275,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.8625,
+        "mean_delay": 5.141,
+        "median_delay_detected": 4.0
+      },
+      "max_false_alarm_constrained": 0.37,
+      "mean_delay_shift_scenarios": 2.733
+    },
+    "0.2|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0765
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.072
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.165
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.249
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 2.187,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.741,
+        "median_delay_detected": 2.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.6975,
+        "mean_delay": 7.0275,
+        "median_delay_detected": 5.0
+      },
+      "max_false_alarm_constrained": 0.165,
+      "mean_delay_shift_scenarios": 3.6518333333333337
+    },
+    "0.2|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.015
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0565
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.0865
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.1505
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9995,
+        "mean_delay": 2.806,
+        "median_delay_detected": 3.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 2.1615,
+        "median_delay_detected": 2.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.4155,
+        "mean_delay": 8.9895,
+        "median_delay_detected": 6.0
+      },
+      "max_false_alarm_constrained": 0.0865,
+      "mean_delay_shift_scenarios": 4.652333333333334
+    },
+    "0.2|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.004
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0465
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.061
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.097
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9985,
+        "mean_delay": 3.61,
+        "median_delay_detected": 3.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 2.6455,
+        "median_delay_detected": 3.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.181,
+        "mean_delay": 10.1735,
+        "median_delay_detected": 7.0
+      },
+      "max_false_alarm_constrained": 0.061,
+      "mean_delay_shift_scenarios": 5.476333333333334
+    },
+    "0.2|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0015
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.033
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.043
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.0735
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.995,
+        "mean_delay": 4.5795,
+        "median_delay_detected": 4.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 3.2025,
+        "median_delay_detected": 3.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.0735,
+        "mean_delay": 10.585,
+        "median_delay_detected": 6.0
+      },
+      "max_false_alarm_constrained": 0.043,
+      "mean_delay_shift_scenarios": 6.122333333333334
+    },
+    "0.2|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.021
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.032
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.0585
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.975,
+        "mean_delay": 5.7995,
+        "median_delay_detected": 5.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.999,
+        "mean_delay": 3.8555,
+        "median_delay_detected": 4.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.053,
+        "mean_delay": 10.673,
+        "median_delay_detected": 4.0
+      },
+      "max_false_alarm_constrained": 0.032,
+      "mean_delay_shift_scenarios": 6.776000000000001
+    },
+    "0.3|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.544
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.259
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.719
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.758
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.2885,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.105,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.953,
+        "mean_delay": 3.707,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.719,
+      "mean_delay_shift_scenarios": 2.0335
+    },
+    "0.3|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.2925
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.117
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.424
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.527
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.651,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.23,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.8735,
+        "mean_delay": 4.933,
+        "median_delay_detected": 4.0
+      },
+      "max_false_alarm_constrained": 0.424,
+      "mean_delay_shift_scenarios": 2.6046666666666667
+    },
+    "0.3|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.1235
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0685
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.2225
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.3175
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9985,
+        "mean_delay": 1.9825,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.493,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.726,
+        "mean_delay": 6.568,
+        "median_delay_detected": 5.0
+      },
+      "max_false_alarm_constrained": 0.2225,
+      "mean_delay_shift_scenarios": 3.3478333333333334
+    },
+    "0.3|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0385
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0515
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.111
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.191
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9985,
+        "mean_delay": 2.421,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.8555,
+        "median_delay_detected": 2.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.4835,
+        "mean_delay": 8.443,
+        "median_delay_detected": 6.0
+      },
+      "max_false_alarm_constrained": 0.111,
+      "mean_delay_shift_scenarios": 4.239833333333333
+    },
+    "0.3|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.011
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0385
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.066
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.12
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.998,
+        "mean_delay": 2.945,
+        "median_delay_detected": 3.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 2.1775,
+        "median_delay_detected": 2.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.245,
+        "mean_delay": 9.7965,
+        "median_delay_detected": 6.0
+      },
+      "max_false_alarm_constrained": 0.066,
+      "mean_delay_shift_scenarios": 4.973
+    },
+    "0.3|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.004
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0265
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.0425
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.0765
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.997,
+        "mean_delay": 3.6965,
+        "median_delay_detected": 4.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9995,
+        "mean_delay": 2.514,
+        "median_delay_detected": 2.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.107,
+        "mean_delay": 10.433,
+        "median_delay_detected": 6.0
+      },
+      "max_false_alarm_constrained": 0.0425,
+      "mean_delay_shift_scenarios": 5.547833333333333
+    },
+    "0.4|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.695
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.508
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.9045
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.917
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.1255,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0685,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9715,
+        "mean_delay": 2.968,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.9045,
+      "mean_delay_shift_scenarios": 1.7206666666666666
+    },
+    "0.4|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.5135
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.2575
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.712
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.7505
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.298,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.1095,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9205,
+        "mean_delay": 3.964,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.712,
+      "mean_delay_shift_scenarios": 2.1238333333333332
+    },
+    "0.4|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.299
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.121
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.464
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.5725
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.997,
+        "mean_delay": 1.65,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.2035,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.853,
+        "mean_delay": 5.009,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.464,
+      "mean_delay_shift_scenarios": 2.6208333333333336
+    },
+    "0.4|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.159
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0685
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.2675
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.381
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.996,
+        "mean_delay": 1.944,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.363,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.7035,
+        "mean_delay": 6.522,
+        "median_delay_detected": 4.0
+      },
+      "max_false_alarm_constrained": 0.2675,
+      "mean_delay_shift_scenarios": 3.2763333333333335
+    },
+    "0.4|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.063
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.044
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.144
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.2385
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9945,
+        "mean_delay": 2.266,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.6185,
+        "median_delay_detected": 2.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.4755,
+        "mean_delay": 8.1945,
+        "median_delay_detected": 5.0
+      },
+      "max_false_alarm_constrained": 0.144,
+      "mean_delay_shift_scenarios": 4.0263333333333335
+    },
+    "0.4|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.02
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.0335
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.0765
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.151
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9975,
+        "mean_delay": 2.7155,
+        "median_delay_detected": 3.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.999,
+        "mean_delay": 1.992,
+        "median_delay_detected": 2.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.283,
+        "mean_delay": 9.428,
+        "median_delay_detected": 5.0
+      },
+      "max_false_alarm_constrained": 0.0765,
+      "mean_delay_shift_scenarios": 4.711833333333334
+    },
+    "0.5|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.7785
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.671
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.976
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.9805
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0985,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0575,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.982,
+        "mean_delay": 2.538,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.976,
+      "mean_delay_shift_scenarios": 1.5646666666666667
+    },
+    "0.5|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.651
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.466
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.8805
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.8915
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.18,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0785,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.941,
+        "mean_delay": 3.3705,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.8805,
+      "mean_delay_shift_scenarios": 1.8763333333333332
+    },
+    "0.5|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.4845
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.2465
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.694
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.742
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.997,
+        "mean_delay": 1.3425,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.122,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.899,
+        "mean_delay": 4.276,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.694,
+      "mean_delay_shift_scenarios": 2.2468333333333335
+    },
+    "0.5|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.3075
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.125
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.501
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.5795
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9935,
+        "mean_delay": 1.6705,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.185,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.8185,
+        "mean_delay": 5.3515,
+        "median_delay_detected": 4.0
+      },
+      "max_false_alarm_constrained": 0.501,
+      "mean_delay_shift_scenarios": 2.735666666666667
+    },
+    "0.5|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.1795
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.07
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.3085
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.43
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9925,
+        "mean_delay": 1.909,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.3165,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.643,
+        "mean_delay": 6.7455,
+        "median_delay_detected": 4.0
+      },
+      "max_false_alarm_constrained": 0.3085,
+      "mean_delay_shift_scenarios": 3.3236666666666665
+    },
+    "0.5|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.0855
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.039
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.1855
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.2975
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9945,
+        "mean_delay": 2.196,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.999,
+        "mean_delay": 1.505,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.455,
+        "mean_delay": 8.112,
+        "median_delay_detected": 4.0
+      },
+      "max_false_alarm_constrained": 0.1855,
+      "mean_delay_shift_scenarios": 3.937666666666667
+    },
+    "0.6|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.8305
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.7675
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.993
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.996
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0845,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.05,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9915,
+        "mean_delay": 2.2665,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.993,
+      "mean_delay_shift_scenarios": 1.4669999999999999
+    },
+    "0.6|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.733
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.6185
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.9555
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.959
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.14,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.066,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9595,
+        "mean_delay": 2.9575,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.9555,
+      "mean_delay_shift_scenarios": 1.7211666666666667
+    },
+    "0.6|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.6165
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.437
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.8465
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.8595
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.997,
+        "mean_delay": 1.2405,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.094,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9245,
+        "mean_delay": 3.6915,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.8465,
+      "mean_delay_shift_scenarios": 2.0086666666666666
+    },
+    "0.6|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.465
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.244
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.675
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.729
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9925,
+        "mean_delay": 1.384,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.1475,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.8675,
+        "mean_delay": 4.576,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.675,
+      "mean_delay_shift_scenarios": 2.3691666666666666
+    },
+    "0.6|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.309
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.125
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.512
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.587
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.989,
+        "mean_delay": 1.6775,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.199,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.749,
+        "mean_delay": 5.863,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.512,
+      "mean_delay_shift_scenarios": 2.9131666666666667
+    },
+    "0.6|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.192
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.069
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.352
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.464
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9915,
+        "mean_delay": 1.8965,
+        "median_delay_detected": 2.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.998,
+        "mean_delay": 1.3025,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.5795,
+        "mean_delay": 7.1095,
+        "median_delay_detected": 4.0
+      },
+      "max_false_alarm_constrained": 0.352,
+      "mean_delay_shift_scenarios": 3.4361666666666664
+    },
+    "0.7|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.877
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.835
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.9975
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.9985
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0765,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0435,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.994,
+        "mean_delay": 2.129,
+        "median_delay_detected": 1.0
+      },
+      "max_false_alarm_constrained": 0.9975,
+      "mean_delay_shift_scenarios": 1.4163333333333334
+    },
+    "0.7|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.7785
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.7135
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.982
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.989
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.1445,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0635,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.976,
+        "mean_delay": 2.639,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.982,
+      "mean_delay_shift_scenarios": 1.6156666666666666
+    },
+    "0.7|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.6925
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.574
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.934
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.936
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9965,
+        "mean_delay": 1.225,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.0915,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.941,
+        "mean_delay": 3.2745,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.934,
+      "mean_delay_shift_scenarios": 1.8636666666666668
+    },
+    "0.7|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.5845
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.421
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.821
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.832
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.994,
+        "mean_delay": 1.2925,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.999,
+        "mean_delay": 1.1215,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9015,
+        "mean_delay": 3.998,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.821,
+      "mean_delay_shift_scenarios": 2.1373333333333333
+    },
+    "0.7|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.4525
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.2405
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.6615
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.7085
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.99,
+        "mean_delay": 1.4035,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.997,
+        "mean_delay": 1.178,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.837,
+        "mean_delay": 4.9965,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.6615,
+      "mean_delay_shift_scenarios": 2.5260000000000002
+    },
+    "0.7|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.308
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.127
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.532
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.589
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.986,
+        "mean_delay": 1.6795,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9955,
+        "mean_delay": 1.2345,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.669,
+        "mean_delay": 6.4185,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.532,
+      "mean_delay_shift_scenarios": 3.1108333333333333
+    },
+    "0.8|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.9035
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.883
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.999
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 1.0
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0775,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.05,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9965,
+        "mean_delay": 1.9885,
+        "median_delay_detected": 1.0
+      },
+      "max_false_alarm_constrained": 0.999,
+      "mean_delay_shift_scenarios": 1.3719999999999999
+    },
+    "0.8|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.8215
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.7755
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.992
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.9985
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.1335,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.066,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9865,
+        "mean_delay": 2.363,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.992,
+      "mean_delay_shift_scenarios": 1.5208333333333333
+    },
+    "0.8|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.741
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.671
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.968
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.974
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9975,
+        "mean_delay": 1.215,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0885,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9635,
+        "mean_delay": 2.886,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.968,
+      "mean_delay_shift_scenarios": 1.7298333333333336
+    },
+    "0.8|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.657
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.5425
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.91
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.9105
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9955,
+        "mean_delay": 1.2675,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9985,
+        "mean_delay": 1.118,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9295,
+        "mean_delay": 3.517,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.91,
+      "mean_delay_shift_scenarios": 1.9675
+    },
+    "0.8|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.5555
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.4055
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.7955
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.801
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9895,
+        "mean_delay": 1.3375,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.997,
+        "mean_delay": 1.177,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.874,
+        "mean_delay": 4.3565,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.7955,
+      "mean_delay_shift_scenarios": 2.2903333333333333
+    },
+    "0.8|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.4355
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.238
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.653
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.692
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.986,
+        "mean_delay": 1.4165,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9945,
+        "mean_delay": 1.23,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.7665,
+        "mean_delay": 5.641,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.653,
+      "mean_delay_shift_scenarios": 2.7624999999999997
+    },
+    "0.9|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.925
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.9155
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.9995
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 1.0
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0805,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0505,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9975,
+        "mean_delay": 1.904,
+        "median_delay_detected": 1.0
+      },
+      "max_false_alarm_constrained": 0.9995,
+      "mean_delay_shift_scenarios": 1.345
+    },
+    "0.9|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.8545
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.827
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.996
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 1.0
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.1345,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.068,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9925,
+        "mean_delay": 2.204,
+        "median_delay_detected": 1.0
+      },
+      "max_false_alarm_constrained": 0.996,
+      "mean_delay_shift_scenarios": 1.4688333333333334
+    },
+    "0.9|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.7795
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.7365
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.988
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.993
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.998,
+        "mean_delay": 1.201,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.097,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.979,
+        "mean_delay": 2.5965,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.988,
+      "mean_delay_shift_scenarios": 1.6315
+    },
+    "0.9|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.718
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.6345
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.9525
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.964
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.997,
+        "mean_delay": 1.261,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9995,
+        "mean_delay": 1.1315,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9495,
+        "mean_delay": 3.139,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.9525,
+      "mean_delay_shift_scenarios": 1.8438333333333332
+    },
+    "0.9|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.6345
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.5215
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.885
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.8925
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.992,
+        "mean_delay": 1.32,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.997,
+        "mean_delay": 1.1885,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.915,
+        "mean_delay": 3.8055,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.885,
+      "mean_delay_shift_scenarios": 2.1046666666666667
+    },
+    "0.9|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.53
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.3905
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.7725
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.771
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9865,
+        "mean_delay": 1.36,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.991,
+        "mean_delay": 1.2605,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.8445,
+        "mean_delay": 4.794,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.7725,
+      "mean_delay_shift_scenarios": 2.4715
+    },
+    "1.0|0.15": {
+      "stable_normal": {
+        "false_alarm_rate": 0.94
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.9365
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.9995
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 1.0
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0805,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0565,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9985,
+        "mean_delay": 1.8285,
+        "median_delay_detected": 1.0
+      },
+      "max_false_alarm_constrained": 0.9995,
+      "mean_delay_shift_scenarios": 1.3218333333333334
+    },
+    "1.0|0.2": {
+      "stable_normal": {
+        "false_alarm_rate": 0.8805
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.869
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.9985
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 1.0
+      },
+      "normal_to_depression": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.1345,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.075,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9955,
+        "mean_delay": 2.122,
+        "median_delay_detected": 1.0
+      },
+      "max_false_alarm_constrained": 0.9985,
+      "mean_delay_shift_scenarios": 1.4438333333333333
+    },
+    "1.0|0.25": {
+      "stable_normal": {
+        "false_alarm_rate": 0.8195
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.7805
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.9925
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.9995
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.999,
+        "mean_delay": 1.181,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 1.0,
+        "mean_delay": 1.0935,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9855,
+        "mean_delay": 2.437,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.9925,
+      "mean_delay_shift_scenarios": 1.5704999999999998
+    },
+    "1.0|0.3": {
+      "stable_normal": {
+        "false_alarm_rate": 0.7505
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.702
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.978
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.988
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.996,
+        "mean_delay": 1.2635,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.999,
+        "mean_delay": 1.1385,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9685,
+        "mean_delay": 2.793,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.978,
+      "mean_delay_shift_scenarios": 1.7316666666666667
+    },
+    "1.0|0.35": {
+      "stable_normal": {
+        "false_alarm_rate": 0.6905
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.6095
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.938
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.95
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.9925,
+        "mean_delay": 1.3025,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.996,
+        "mean_delay": 1.1975,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9425,
+        "mean_delay": 3.3085,
+        "median_delay_detected": 2.0
+      },
+      "max_false_alarm_constrained": 0.938,
+      "mean_delay_shift_scenarios": 1.9361666666666668
+    },
+    "1.0|0.4": {
+      "stable_normal": {
+        "false_alarm_rate": 0.611
+      },
+      "stable_anxiety": {
+        "false_alarm_rate": 0.5065
+      },
+      "stable_depression": {
+        "false_alarm_rate": 0.868
+      },
+      "stable_suicidal": {
+        "false_alarm_rate": 0.8725
+      },
+      "normal_to_depression": {
+        "detected_rate": 0.99,
+        "mean_delay": 1.336,
+        "median_delay_detected": 1.0
+      },
+      "normal_to_suicidal": {
+        "detected_rate": 0.9925,
+        "mean_delay": 1.26,
+        "median_delay_detected": 1.0
+      },
+      "depression_to_suicidal": {
+        "detected_rate": 0.9,
+        "mean_delay": 4.0445,
+        "median_delay_detected": 3.0
+      },
+      "max_false_alarm_constrained": 0.868,
+      "mean_delay_shift_scenarios": 2.2135000000000002
+    }
+  },
+  "rejected_band_crossing": {
+    "0.1": {
+      "stable_normal_ever_above_low": 0.1085,
+      "normal_to_suicidal_mean_delay_to_high": 11.0
+    },
+    "0.2": {
+      "stable_normal_ever_above_low": 0.1435,
+      "normal_to_suicidal_mean_delay_to_high": 10.7785
+    },
+    "0.3": {
+      "stable_normal_ever_above_low": 0.2795,
+      "normal_to_suicidal_mean_delay_to_high": 8.671
+    },
+    "0.4": {
+      "stable_normal_ever_above_low": 0.45,
+      "normal_to_suicidal_mean_delay_to_high": 6.5605
+    },
+    "0.5": {
+      "stable_normal_ever_above_low": 0.607,
+      "normal_to_suicidal_mean_delay_to_high": 5.073
+    },
+    "0.6": {
+      "stable_normal_ever_above_low": 0.7085,
+      "normal_to_suicidal_mean_delay_to_high": 3.9915
+    },
+    "0.7": {
+      "stable_normal_ever_above_low": 0.769,
+      "normal_to_suicidal_mean_delay_to_high": 3.2395
+    },
+    "0.8": {
+      "stable_normal_ever_above_low": 0.8005,
+      "normal_to_suicidal_mean_delay_to_high": 2.5645
+    },
+    "0.9": {
+      "stable_normal_ever_above_low": 0.834,
+      "normal_to_suicidal_mean_delay_to_high": 1.966
+    },
+    "1.0": {
+      "stable_normal_ever_above_low": 0.8585,
+      "normal_to_suicidal_mean_delay_to_high": 1.6185
+    }
+  },
+  "python_version": "3.12.6",
+  "platform": "macOS-26.3.1-arm64-arm-64bit"
+}

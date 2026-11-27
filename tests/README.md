@@ -1,6 +1,6 @@
 # tests/
 
-Tests. **None exist yet** — tests are written alongside the code they cover, not in advance of it.
+Tests are written alongside the code they cover, not in advance of it.
 
 A placeholder test that asserts nothing is worse than no test, because a green suite that checks nothing is misleading.
 
@@ -28,8 +28,6 @@ Four tests matter more than the rest, because failing them silently would invali
 
 ## Running
 
-Once tests exist:
-
 ```bash
 pytest tests/ -v
 ```
@@ -38,4 +36,18 @@ pytest tests/ -v
 
 ## Status
 
-Phase 0: empty by design.
+| File | Covers |
+|---|---|
+| `test_data_loader.py` | Dataset validation and leakage pre-check |
+| `test_preprocess.py` | Cleaning, deduplication, split overlap |
+| `test_baseline.py` | Baseline pipelines, metrics, evidence |
+| `test_explain.py` | Coefficient decomposition adds up to `decision_function` |
+| `test_xai.py` | LIME reproducibility, SHAP additivity, shared baseline, deletion faithfulness, Random Forest and XAI evidence |
+| `test_risk.py` | Band thresholds on both sides, borderline, abstention, calibration metrics, crisis rule fires independently of the band, calibrator/model match, risk evidence |
+| `test_temporal.py` | EWMA, rise/fall thresholds on both sides, minimum entries, summary text, simulation evidence matches settings and rule |
+| `test_bert.py` | Split fingerprints (line-ending independent), end-to-end training of a tiny local BERT, inference wrapper. Needs `requirements-bert.txt`; skipped otherwise, no network |
+| `test_api.py` | API: no stored text or token, 503 instead of fallback, explanation method named, crisis support without unverified numbers, sessions, input limits |
+| `test_api_client.py` | API results identical to in-process; dashboard in API mode; error and no local scoring when the API is down |
+| `test_lexicon.py`, `test_bootstrap_ci.py` | Lexicon features and evidence; bootstrap intervals and paired differences |
+| `test_analysis.py` | Error analysis and Anxiety artefact evidence |
+| `test_app.py` | Dashboard smoke tests (headless), including the LIME/SHAP panel, risk indicator and session trend |

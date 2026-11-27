@@ -58,4 +58,8 @@ These prevent the most likely integrity failure in this project — a figure tha
 ## Status
 
 - `data/`: data validation, preprocessing and split reports (Phase 1, `src/data_loader.py`, `src/preprocess.py`).
-- `experiments/`: Phase 2 baseline results, test classification report and confusion matrices (`src/baseline.py`, runs EXP-020/021).
+- `experiments/`: Phase 2 baseline results, test classification report and confusion matrices (`src/baseline.py`, runs EXP-020/021); Random Forest validation results (`src/random_forest.py`, EXP-022).
+- `errors/`: Depression ↔ Suicidal error analysis (`src/error_analysis.py`, EXP-120).
+- `explainability/`: coefficient vs LIME vs SHAP evaluation and deletion curves (`src/xai_evaluation.py`, EXP-080).
+- `temporal/`: session-trend simulation and alpha/delta trade-off (`src/temporal_simulation.py`, EXP-100).
+- `risk/`: experimental risk layer calibration and test evaluation, reliability diagram, score distribution (`src/risk.py`, `src/risk_evaluation.py`, EXP-060/061).

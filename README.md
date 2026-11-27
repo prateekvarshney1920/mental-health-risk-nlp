@@ -4,7 +4,7 @@
 
 B.Tech Major Project · Department of Computer Science & Engineering · ABES Engineering College, Ghaziabad · Session 2026-27
 
-> **Status: Phase 0 — project foundation.** This repository currently contains documentation and project structure only. No dataset, no trained model, no evaluation results. See [Current Implementation Status](#5-current-implementation-status).
+> **Status: Phases 2, 4 (experimental), 5 and 6 (experimental) done for the baseline.** Data pipeline, three TF-IDF baselines, a saved LinearSVC model, an experimental calibrated Low / Moderate / High risk indicator, coefficient / LIME / SHAP explanations with a faithfulness evaluation, an experimental session trend view, and a local Streamlit demo. The BERT fine-tuning pipeline is ready and tested but not yet trained (it needs a GPU; see `notebooks/bert_finetune_colab.ipynb`). The backend is not built. See [Current Implementation Status](#5-current-implementation-status).
 
 ---
 
@@ -58,8 +58,14 @@ This section is the authoritative statement of what exists. It is deliberately c
 - Dataset acquisition and validation layer with leakage pre-check (`src/data_loader.py`)
 - Cleaning, duplicate and conflicting-label handling, stratified 80/10/10 split with zero cross-split text overlap (`src/preprocess.py`)
 - TF-IDF + Logistic Regression and TF-IDF + LinearSVC baselines, selection on validation macro-F1, single held-out test evaluation (`src/baseline.py`)
+- Lexicon baselines: VADER sentiment and a mental-health keyword lexicon (`src/lexicon_baseline.py`, EXP-024)
+- Local backend API (FastAPI) with score-only, hashed-token session storage (`src/api.py`, `src/session_store.py`, `docs/API.md`)
+- TF-IDF + Random Forest baseline, compared on validation only so the test split stays single-use (`src/random_forest.py`, EXP-022)
 - Saved baseline model (`models/baseline_linear_svc.joblib`) and evaluation evidence (`evidence/experiments/`)
 - Per-prediction explanation by exact linear decomposition (`src/explain.py`)
+- Experimental risk layer: calibrated probabilities, risk score in [0, 1], Low / Moderate / High with borderline flag, band confidence, abstention, and an independent crisis-language rule (`src/risk.py`, `docs/RISK_LAYER.md`, EXP-060/061). Not clinically validated
+- Experimental session trend: EWMA smoothing and rise/fall detection over a dashboard session's entries, settings chosen by simulation (`src/temporal.py`, `docs/TEMPORAL_ANALYSIS.md`, EXP-100). Tuned on synthetic sessions; no real per-person data
+- LIME and SHAP explanations (`src/xai.py`) and their evaluation against the exact decomposition: deletion faithfulness, agreement, additivity (`src/xai_evaluation.py`, `docs/EXPLAINABILITY.md`, EXP-080)
 - Local Streamlit demo dashboard (`app/streamlit_app.py`, `docs/DEMO_GUIDE.md`)
 - Depression ↔ Suicidal error analysis (`docs/ERROR_ANALYSIS.md`) and Anxiety translation-artefact check (`docs/ANXIETY_ARTIFACT_INVESTIGATION.md`)
 - Automated tests (`tests/`)
@@ -68,11 +74,11 @@ See `docs/implementation-status.md` for the per-module status table.
 
 ### Verified baseline result
 
-TF-IDF + LinearSVC, retrained on train+val, evaluated once on the 4,893-row held-out test split: accuracy 79.81%, macro-F1 78.54%, weighted-F1 79.62% (`evidence/experiments/baseline_results.json`, run EXP-021 in `docs/experiment-log.md`). LinearSVC was selected over Logistic Regression by a validation macro-F1 margin of only 0.0006. The four labels (Anxiety, Depression, Normal, Suicidal) are dataset categories, not clinical diagnoses or risk levels.
+TF-IDF + LinearSVC, retrained on train+val, evaluated once on the 4,893-row held-out test split: accuracy 79.81%, macro-F1 78.54%, weighted-F1 79.62% (`evidence/experiments/baseline_results.json`, run EXP-021 in `docs/experiment-log.md`). LinearSVC was selected over Logistic Regression by a validation macro-F1 margin of only 0.0006; Random Forest, added later, reached only 0.6133 validation macro-F1 (EXP-022). The four labels (Anxiety, Depression, Normal, Suicidal) are dataset categories, not clinical diagnoses or risk levels.
 
 ### Not yet implemented
 
-SHAP · LIME · Random Forest · BERT fine-tuning · risk banding on model output · temporal analysis on real data · backend API · database
+BERT training run (pipeline ready, EXP-040 pending a GPU) · temporal analysis on real per-person data · production deployment of the API · verified helpline resources
 
 ### Explicitly future work
 
@@ -86,16 +92,16 @@ Everything in this table is **planned** unless the status column says otherwise.
 |---|---|---|---|
 | Language | Python 3.12 | In use | Phase 0 |
 | Data handling | pandas, NumPy 2.x | In use | Phase 1 |
-| Classical ML | scikit-learn 1.9.1 | In use (TF-IDF, Logistic Regression, LinearSVC) | Phase 2 |
+| Classical ML | scikit-learn 1.9.1 | In use (TF-IDF, Logistic Regression, LinearSVC, Random Forest) | Phase 2 |
 | Plotting | matplotlib | In use (confusion matrices) | Phase 2 |
 | NLP preprocessing | NLTK | Installed, not used (preprocessing is NFKC + whitespace only) | Phase 1 |
 | Notebooks | JupyterLab | Installed, not used | Phase 1 |
-| Deep learning | PyTorch | Planned | Phase 3 |
-| Transformers | Hugging Face Transformers | Planned | Phase 3 |
+| Deep learning | PyTorch 2.x | In use (separate environment, `requirements-bert.txt`) | Phase 3 |
+| Transformers | Hugging Face Transformers 4.x | In use (pipeline ready; full training on Colab) | Phase 3 |
 | Explainability | Linear coefficient decomposition (`src/explain.py`) | In use | Demo |
-| Explainability | SHAP, LIME | Planned, optional | Phase 5 |
-| Backend | FastAPI | Planned | Phase 7 |
-| Database | SQLite or PostgreSQL — decision pending | Planned | Phase 7 |
+| Explainability | SHAP 0.54, LIME 0.2 (`src/xai.py`) | In use | Phase 5 |
+| Backend | FastAPI 0.165, uvicorn (`src/api.py`) | In use (local) | Phase 7 |
+| Database | SQLite for score-only sessions (`src/session_store.py`); PostgreSQL decision pending | In use (prototype) | Phase 7 |
 | Demo dashboard | Streamlit (local only) | In use | Demo |
 | Frontend | Plain HTML/CSS/JS or React — decision pending | Planned | Phase 8 |
 | Tooling | Git, GitHub, VS Code | In use | Phase 0 |
@@ -109,10 +115,15 @@ mental-health-risk-nlp/
 ├── README.md
 ├── requirements.txt              Pinned dependencies (scikit-learn 1.9.1, NumPy 2.x)
 ├── requirements.lock.txt         Exact verified environment
+├── requirements-bert.txt         Separate environment for BERT (torch, transformers)
+├── notebooks/                    bert_finetune_colab.ipynb
 ├── app/streamlit_app.py          Local demo dashboard
 ├── docs/
 │   ├── implementation-status.md  Module-by-module status table
-│   ├── experiment-log.md         Every experiment run (EXP-001, EXP-020, EXP-021)
+│   ├── experiment-log.md         Every experiment run (EXP-001 … EXP-120)
+│   ├── EXPLAINABILITY.md         LIME / SHAP / coefficient comparison
+│   ├── RISK_LAYER.md             Experimental risk layer design and evaluation
+│   ├── TEMPORAL_ANALYSIS.md      Experimental session trend
 │   ├── DEMO_GUIDE.md             How to run and present the demo
 │   ├── demo/                     Illustrative demo examples
 │   └── …                         Dataset card, selection, split and preprocessing decisions
@@ -121,9 +132,18 @@ mental-health-risk-nlp/
 │   ├── data_loader.py            Dataset loading, validation, leakage pre-check
 │   ├── preprocess.py             Cleaning, deduplication, stratified split
 │   ├── baseline.py               TF-IDF baselines, selection, test evaluation
+│   ├── bert_train.py             BERT fine-tuning (Phase 3; GPU)
+│   ├── bert_model.py             Inference wrapper for a fine-tuned checkpoint
+│   ├── random_forest.py          Random Forest baseline (validation only)
 │   ├── explain.py                Per-prediction coefficient explanations
+│   ├── risk.py                   Experimental risk layer and calibrator fit (EXP-060)
+│   ├── risk_evaluation.py        Risk layer test evaluation (EXP-061)
+│   ├── temporal.py               Session trend: EWMA and change detection
+│   ├── temporal_simulation.py    Trend settings by simulation (EXP-100)
+│   ├── xai.py                    LIME and SHAP explanations, faithfulness helpers
+│   ├── xai_evaluation.py         Coefficient vs LIME vs SHAP evaluation (EXP-080)
 │   └── evidence.py               Reads saved evaluation evidence for display
-├── models/                       Saved baseline model and its checksum
+├── models/                       Saved baseline model, risk calibrator and checksums
 ├── experiments/                  Experiment configs and validation results
 ├── tests/                        Automated tests
 └── evidence/                     Generated artefacts for the paper
@@ -135,12 +155,12 @@ mental-health-risk-nlp/
 |---|---|---|
 | 0 | Project foundation: repository, structure, documentation | Done |
 | 1 | Dataset acquisition, documentation, preprocessing, EDA, splits | Done (EDA partial) |
-| 2 | TF-IDF baselines: Logistic Regression, SVM, Random Forest | Done for LR and LinearSVC; Random Forest deferred |
-| 3 | BERT fine-tuning | Planned |
-| 4 | Risk score and banding | Planned |
-| 5 | Explainability: SHAP and LIME | Coefficient-based per-prediction explanation done; SHAP/LIME planned |
-| 6 | Temporal analysis | Planned |
-| 7 | Backend API | Planned |
+| 2 | TF-IDF baselines: Logistic Regression, SVM, Random Forest | Done |
+| 3 | BERT fine-tuning | Pipeline ready and tested; full run (EXP-040) pending a GPU |
+| 4 | Risk score and banding | Done, experimental (calibration, bands, borderline, abstention, crisis rule); helpline resources pending verification |
+| 5 | Explainability: SHAP and LIME | Done for the baseline (coefficient, LIME, SHAP, evaluated in EXP-080); transformer explanations follow Phase 3 |
+| 6 | Temporal analysis | Done, experimental (in-session trend; tuned on synthetic sessions; no persistence) |
+| 7 | Backend API | Done (local FastAPI service with score-only session storage) |
 | 8 | Dashboard | Local Streamlit demo done; full dashboard planned |
 | 9 | Integration | Planned |
 | 10 | Evaluation and error analysis | Baseline evaluation and error analysis done |
@@ -197,6 +217,29 @@ pip install -r requirements.txt      # or requirements.lock.txt for the exact ve
 
 python --version                     # expect 3.12
 python -m pytest tests/ -q
+```
+
+### Fine-tune BERT (Phase 3)
+
+Use a GPU. The simplest path is `notebooks/bert_finetune_colab.ipynb` on Google Colab: it rebuilds the splits, checks them against the recorded fingerprints, runs a smoke test, then the full run (EXP-040), and downloads the results. Locally, use a separate environment:
+
+```bash
+python3.12 -m venv .venv-bert && source .venv-bert/bin/activate
+pip install -r requirements-bert.txt
+python src/bert_train.py --model-name prajjwal1/bert-tiny --limit 400 --epochs 1   # smoke test
+python -m pytest tests/test_bert.py -q
+```
+
+### Run the backend API
+
+```bash
+uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+Interactive documentation at http://127.0.0.1:8000/docs; see `docs/API.md`. To run the dashboard on top of the API, so that it only displays and never scores:
+
+```bash
+MHRNLP_API_URL=http://127.0.0.1:8000 streamlit run app/streamlit_app.py
 ```
 
 ### Run the demo dashboard

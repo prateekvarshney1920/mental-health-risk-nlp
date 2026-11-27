@@ -1,8 +1,6 @@
 # src/
 
-Source modules. **No implementation code exists yet** — modules are added when their phase begins.
-
-The intended structure is documented here so that files land in the right place rather than accumulating at the top level.
+Source modules. Modules are added when their phase begins. The current code is flat (one file per stage); the package layout below is the intended structure once the transformer and risk layers arrive.
 
 ## Intended structure
 
@@ -41,4 +39,24 @@ src/
 
 ## Status
 
-Phase 0: empty by design. `preprocessing/` and `utils/` arrive first, in Phase 1.
+| Module | Stage | Run |
+|---|---|---|
+| `download_dataset.py`, `data_loader.py` | Acquisition, validation, leakage pre-check | Phase 1 |
+| `preprocess.py` | Cleaning, deduplication, stratified split | Phase 1 (EXP-001) |
+| `baseline.py` | TF-IDF + LR / LinearSVC, selection, single test evaluation | Phase 2 (EXP-020, EXP-021) |
+| `bert_train.py` | BERT fine-tuning: same splits (fingerprint-checked), validation-selected epoch, single test evaluation | Phase 3 (EXP-040, pending GPU) |
+| `bert_model.py` | Inference wrapper (`decision_function`, `predict`) for a fine-tuned checkpoint | Phase 3 |
+| `lexicon_baseline.py` | VADER and keyword-lexicon baselines, validation only | Phase 2 (EXP-024) |
+| `bootstrap_ci.py` | Bootstrap confidence intervals; paired bootstrap for model comparison | EXP-023 |
+| `api.py`, `session_store.py` | Backend API and score-only session storage | Phase 7 |
+| `api_client.py` | Client the dashboard uses in API mode; returns the same objects as in-process scoring | Phase 8 |
+| `random_forest.py` | TF-IDF + Random Forest, validation only | Phase 2 (EXP-022) |
+| `risk.py` | Experimental risk layer: calibration, score, band, borderline, abstention, crisis rule | Phase 4 (EXP-060) |
+| `risk_evaluation.py` | Single test evaluation of the risk layer | Phase 4 (EXP-061) |
+| `temporal.py` | Session trend: EWMA smoothing, rise/fall detection | Phase 6 |
+| `temporal_simulation.py` | Choose trend settings on synthetic sessions | Phase 6 (EXP-100) |
+| `explain.py` | Exact per-prediction coefficient decomposition | Phase 5 |
+| `xai.py` | LIME and SHAP explanations; every result carries its method name | Phase 5 |
+| `xai_evaluation.py` | Faithfulness and agreement of the three explanation methods | Phase 5 (EXP-080) |
+| `evidence.py` | Reads saved evidence for the dashboard, cross-checking JSON and CSV | Demo |
+| `error_analysis.py`, `anxiety_artifact_check.py` | Post-hoc analyses | EXP-120, EXP-002 |

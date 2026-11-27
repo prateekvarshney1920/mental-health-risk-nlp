@@ -1,0 +1,163 @@
+{
+  "timestamp_utc": "2026-11-27T04:45:25.909700+00:00",
+  "experiment_id": "EXP-060",
+  "procedure": "5-fold stratified CV over train+val with the EXP-021 pipeline; a multinomial LogisticRegression(C=1) is fitted on the out-of-fold decision scores. The test split was not loaded. Metrics below are on the same out-of-fold scores (in-sample for the 20-parameter calibrator).",
+  "n_rows": 44041,
+  "calibrator": {
+    "coef": [
+      [
+        2.659725539359538,
+        -0.07086257274865915,
+        -0.20596057153837113,
+        -0.33783081315496444
+      ],
+      [
+        -1.1124171733784076,
+        0.4505391797092596,
+        -1.172895603691732,
+        -0.4639841389358656
+      ],
+      [
+        -0.2114708295638342,
+        -0.1657410158605338,
+        2.386875564769767,
+        -0.3000742621475204
+      ],
+      [
+        -1.335837536417333,
+        -0.21393559110005297,
+        -1.008019389539647,
+        1.1018892142383283
+      ]
+    ],
+    "intercept": [
+      1.056384907344587,
+      -0.8819332966415999,
+      0.7133217876352403,
+      -0.8877733983381012
+    ],
+    "classes": [
+      "Anxiety",
+      "Depression",
+      "Normal",
+      "Suicidal"
+    ]
+  },
+  "design": {
+    "risk_weights": {
+      "Normal": 0.0,
+      "Anxiety": 0.5,
+      "Depression": 0.5,
+      "Suicidal": 1.0
+    },
+    "thresholds": [
+      0.25,
+      0.75
+    ],
+    "borderline_margin": 0.05,
+    "confidence_floor": 0.5,
+    "band_categories": {
+      "Low": [
+        "Normal"
+      ],
+      "Moderate": [
+        "Anxiety",
+        "Depression"
+      ],
+      "High": [
+        "Suicidal"
+      ]
+    },
+    "status": "Design values fixed before test evaluation; not clinically validated."
+  },
+  "oof_calibration": {
+    "uncalibrated_softmax": {
+      "nll": 0.6809398736083421,
+      "brier": 0.3528371310393777,
+      "ece_top_label": 0.17645591436617658,
+      "accuracy": 0.7855180400081742,
+      "mean_confidence": 0.6090621256419976
+    },
+    "calibrated": {
+      "nll": 0.5135479396849534,
+      "brier": 0.2897308413804696,
+      "ece_top_label": 0.0029610974948797698,
+      "accuracy": 0.7903544424513521,
+      "mean_confidence": 0.7886983271279802
+    }
+  },
+  "oof_band_summary": {
+    "n": 44041,
+    "band_distribution": {
+      "Low": 15803,
+      "Moderate": 19878,
+      "High": 8360
+    },
+    "true_label_by_band": {
+      "Anxiety": {
+        "Low": 243,
+        "Moderate": 4518,
+        "High": 32
+      },
+      "Depression": {
+        "Low": 464,
+        "Moderate": 10162,
+        "High": 2206
+      },
+      "Normal": {
+        "Low": 14789,
+        "Moderate": 1477,
+        "High": 70
+      },
+      "Suicidal": {
+        "Low": 307,
+        "Moderate": 3721,
+        "High": 6052
+      }
+    },
+    "band_agreement": 0.8065439022728821,
+    "band_macro_f1": 0.786528239409464,
+    "suicidal_banded_high": 0.6003968253968254,
+    "suicidal_banded_low": 0.030456349206349206,
+    "normal_banded_high": 0.004285014691478942,
+    "borderline_rate": 0.116436956472378,
+    "band_agreement_borderline": 0.5282761310452418,
+    "band_agreement_not_borderline": 0.8432143499601675,
+    "confidence_floor": 0.5,
+    "abstention_rate": 0.06221475443336888,
+    "band_agreement_non_abstained": 0.8375342001404324,
+    "band_agreement_abstained": 0.33941605839416056,
+    "mean_score_by_true_label": {
+      "Anxiety": 0.47887199097907457,
+      "Depression": 0.6006389678311803,
+      "Normal": 0.07786920432625345,
+      "Suicidal": 0.755814586086404
+    }
+  },
+  "oof_confidence_floor_sensitivity": {
+    "0.4": {
+      "abstention_rate": 0.03755591380758838,
+      "band_agreement_non_abstained": 0.8280840823837498,
+      "band_agreement_abstained": 0.2545344619105199
+    },
+    "0.5": {
+      "abstention_rate": 0.06221475443336888,
+      "band_agreement_non_abstained": 0.8375342001404324,
+      "band_agreement_abstained": 0.33941605839416056
+    },
+    "0.6": {
+      "abstention_rate": 0.16341590790399851,
+      "band_agreement_non_abstained": 0.8717837368363913,
+      "band_agreement_abstained": 0.47255801028206196
+    },
+    "0.7": {
+      "abstention_rate": 0.28053404781907765,
+      "band_agreement_non_abstained": 0.9077510572492583,
+      "band_agreement_abstained": 0.5469850263051396
+    }
+  },
+  "seconds": 31.0,
+  "sklearn_version": "1.9.1",
+  "python_version": "3.12.6",
+  "platform": "macOS-26.3.1-arm64-arm-64bit"
+}

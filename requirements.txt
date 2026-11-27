@@ -1,13 +1,12 @@
 # Mental Health Risk NLP — dependencies
 #
-# SCOPE: Phase 0 (foundation) through Phase 2 (TF-IDF baselines) plus the local
-# Streamlit demo dashboard.
+# SCOPE: Phase 0 (foundation) through Phase 2 (TF-IDF and lexicon baselines),
+# Phases 4-7 (risk layer, explainability, session trend, backend API) and the
+# local Streamlit demo dashboard. BERT (Phase 3) uses requirements-bert.txt.
 # Packages are added when the phase that needs them begins, not in advance.
 #
 # NOT included yet, deliberately:
-#   torch, transformers        -> added in Phase 3 (BERT fine-tuning)
-#   shap, lime                 -> added in Phase 5 (explainability)
-#   fastapi, uvicorn, pydantic -> added in Phase 7 (backend)
+#   torch, transformers        -> requirements-bert.txt (Phase 3, separate env)
 #   (streamlit pulls in its own web stack; it is a local demo UI, not the backend)
 #
 # Reason: torch alone is a ~2 GB install and pins CUDA/CPU build choices that
@@ -42,6 +41,17 @@ emoji~=2.12.0          # emoji -> descriptive text, per the preprocessing spec
 # ---- Plotting (Phase 1 onward) ----
 matplotlib~=3.11.0      # class distribution, length distribution, confusion matrices
 seaborn~=0.13.2        # readable confusion matrix and distribution plots
+
+# ---- Explainability (Phase 5) ----
+shap~=0.54.1           # Partition explainer with a Text masker (src/xai.py)
+lime==0.2.0.1          # LimeTextExplainer (src/xai.py); last release, no newer version
+
+# ---- Lexicon baseline (Phase 2) ----
+vaderSentiment==3.3.2  # VADER polarity lexicon (src/lexicon_baseline.py); last release
+
+# ---- Backend API (Phase 7) ----
+fastapi~=0.165.0       # src/api.py; pydantic 2 comes with it
+uvicorn~=0.54.0        # local ASGI server: uvicorn src.api:app --host 127.0.0.1
 
 # ---- Demo dashboard ----
 streamlit~=1.66.0      # local-only UI: app/streamlit_app.py

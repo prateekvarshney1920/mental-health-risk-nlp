@@ -1,0 +1,338 @@
+{
+  "timestamp_utc": "2026-11-27T10:07:16.255973+00:00",
+  "experiment_id": "EXP-024",
+  "procedure": "Lexicon features + multinomial logistic regression fitted on the training split, scored on the validation split only; the test split was not loaded.",
+  "lexicon": {
+    "anxiety": [
+      "anxious",
+      "anxiety",
+      "panic",
+      "panicking",
+      "worry",
+      "worried",
+      "worrying",
+      "nervous",
+      "fear",
+      "afraid",
+      "scared",
+      "tense",
+      "overthinking",
+      "dread",
+      "uneasy",
+      "heart racing"
+    ],
+    "depression": [
+      "depressed",
+      "depression",
+      "sad",
+      "sadness",
+      "empty",
+      "hopeless",
+      "worthless",
+      "lonely",
+      "numb",
+      "exhausted",
+      "unmotivated",
+      "miserable",
+      "crying",
+      "no energy",
+      "pointless"
+    ],
+    "suicide": [
+      "suicide",
+      "suicidal",
+      "kill myself",
+      "end my life",
+      "end it all",
+      "want to die",
+      "better off dead",
+      "self harm",
+      "self-harm",
+      "cut myself",
+      "overdose",
+      "no reason to live"
+    ],
+    "wellbeing": [
+      "happy",
+      "glad",
+      "excited",
+      "fun",
+      "great",
+      "enjoy",
+      "enjoyed",
+      "proud",
+      "grateful",
+      "relaxed",
+      "calm",
+      "awesome",
+      "love",
+      "laughed"
+    ]
+  },
+  "vader_version": "3.3.2",
+  "results": {
+    "vader": {
+      "features": [
+        "vader_neg",
+        "vader_neu",
+        "vader_pos",
+        "vader_compound"
+      ],
+      "validation_metrics": {
+        "accuracy": 0.4633149397097895,
+        "macro_precision": 0.34664293720061673,
+        "macro_recall": 0.34534398573768876,
+        "macro_f1": 0.28508915755494907,
+        "weighted_precision": 0.4168598551987564,
+        "weighted_recall": 0.4633149397097895,
+        "weighted_f1": 0.3797148065156157,
+        "per_class": {
+          "Anxiety": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 532.0
+          },
+          "Depression": {
+            "precision": 0.3739612188365651,
+            "recall": 0.5680224403927069,
+            "f1": 0.4510022271714922,
+            "support": 1426.0
+          },
+          "Normal": {
+            "precision": 0.535687453042825,
+            "recall": 0.7856749311294766,
+            "f1": 0.6370337279428189,
+            "support": 1815.0
+          },
+          "Suicidal": {
+            "precision": 0.47692307692307695,
+            "recall": 0.027678571428571427,
+            "f1": 0.05232067510548523,
+            "support": 1120.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            280,
+            247,
+            5
+          ],
+          [
+            0,
+            810,
+            587,
+            29
+          ],
+          [
+            0,
+            389,
+            1426,
+            0
+          ],
+          [
+            0,
+            687,
+            402,
+            31
+          ]
+        ],
+        "confusion_matrix_labels": [
+          "Anxiety",
+          "Depression",
+          "Normal",
+          "Suicidal"
+        ]
+      }
+    },
+    "keywords": {
+      "features": [
+        "rate_anxiety",
+        "rate_depression",
+        "rate_suicide",
+        "rate_wellbeing"
+      ],
+      "validation_metrics": {
+        "accuracy": 0.572041692213366,
+        "macro_precision": 0.620681992047575,
+        "macro_recall": 0.5107913861268973,
+        "macro_f1": 0.5202723089210887,
+        "weighted_precision": 0.5973756777175393,
+        "weighted_recall": 0.572041692213366,
+        "weighted_f1": 0.5371575897505834,
+        "per_class": {
+          "Anxiety": {
+            "precision": 0.6964285714285714,
+            "recall": 0.4398496240601504,
+            "f1": 0.5391705069124424,
+            "support": 532.0
+          },
+          "Depression": {
+            "precision": 0.5674157303370787,
+            "recall": 0.3541374474053296,
+            "f1": 0.43609671848013815,
+            "support": 1426.0
+          },
+          "Normal": {
+            "precision": 0.5441361916771753,
+            "recall": 0.9509641873278237,
+            "f1": 0.6921997192701023,
+            "support": 1815.0
+          },
+          "Suicidal": {
+            "precision": 0.6747474747474748,
+            "recall": 0.2982142857142857,
+            "f1": 0.4136222910216718,
+            "support": 1120.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            234,
+            104,
+            193,
+            1
+          ],
+          [
+            53,
+            505,
+            717,
+            151
+          ],
+          [
+            26,
+            54,
+            1726,
+            9
+          ],
+          [
+            23,
+            227,
+            536,
+            334
+          ]
+        ],
+        "confusion_matrix_labels": [
+          "Anxiety",
+          "Depression",
+          "Normal",
+          "Suicidal"
+        ]
+      }
+    },
+    "vader+keywords": {
+      "features": [
+        "vader_neg",
+        "vader_neu",
+        "vader_pos",
+        "vader_compound",
+        "rate_anxiety",
+        "rate_depression",
+        "rate_suicide",
+        "rate_wellbeing"
+      ],
+      "validation_metrics": {
+        "accuracy": 0.5738810545677498,
+        "macro_precision": 0.5952246345272332,
+        "macro_recall": 0.5152691985271909,
+        "macro_f1": 0.52799449290382,
+        "weighted_precision": 0.5770452040271749,
+        "weighted_recall": 0.5738810545677498,
+        "weighted_f1": 0.5486972842908585,
+        "per_class": {
+          "Anxiety": {
+            "precision": 0.6964856230031949,
+            "recall": 0.40977443609022557,
+            "f1": 0.5159763313609468,
+            "support": 532.0
+          },
+          "Depression": {
+            "precision": 0.5541795665634675,
+            "recall": 0.37657784011220197,
+            "f1": 0.44843423799582466,
+            "support": 1426.0
+          },
+          "Normal": {
+            "precision": 0.570979020979021,
+            "recall": 0.8997245179063361,
+            "f1": 0.6986096256684492,
+            "support": 1815.0
+          },
+          "Suicidal": {
+            "precision": 0.559254327563249,
+            "recall": 0.375,
+            "f1": 0.4489577765900588,
+            "support": 1120.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            218,
+            129,
+            173,
+            12
+          ],
+          [
+            48,
+            537,
+            620,
+            221
+          ],
+          [
+            25,
+            59,
+            1633,
+            98
+          ],
+          [
+            22,
+            244,
+            434,
+            420
+          ]
+        ],
+        "confusion_matrix_labels": [
+          "Anxiety",
+          "Depression",
+          "Normal",
+          "Suicidal"
+        ]
+      }
+    }
+  },
+  "comparison_val_macro_f1": {
+    "lexicon_vader": 0.28508915755494907,
+    "lexicon_keywords": 0.5202723089210887,
+    "lexicon_vader+keywords": 0.52799449290382,
+    "tfidf_logistic_regression": 0.7711532284692821,
+    "tfidf_linear_svc": 0.7717474922910047
+  },
+  "train_polarity_by_label": {
+    "Anxiety": {
+      "mean_compound": -0.2179816240319174,
+      "share_negative": 0.6334193851208636
+    },
+    "Depression": {
+      "mean_compound": -0.2946373926003858,
+      "share_negative": 0.6572856391372962
+    },
+    "Normal": {
+      "mean_compound": 0.09569967633083121,
+      "share_negative": 0.2742235383238069
+    },
+    "Suicidal": {
+      "mean_compound": -0.41045377232142854,
+      "share_negative": 0.7196428571428571
+    }
+  },
+  "train_keyword_coverage_by_label": {
+    "Anxiety": 0.8066181647500587,
+    "Depression": 0.7377695949500263,
+    "Normal": 0.12623097582811102,
+    "Suicidal": 0.6561383928571428
+  },
+  "seconds": 23.4,
+  "python_version": "3.12.6",
+  "platform": "macOS-26.3.1-arm64-arm-64bit"
+}

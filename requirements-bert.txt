@@ -1,0 +1,20 @@
+# Mental Health Risk NLP — Phase 3 (BERT fine-tuning) dependencies
+#
+# Kept separate from requirements.txt on purpose: torch is large and its build depends
+# on where training runs, and transformers needs a newer huggingface-hub than the one
+# pinned for dataset acquisition. Install into its own environment:
+#
+#   python3.12 -m venv .venv-bert && source .venv-bert/bin/activate
+#   pip install -r requirements-bert.txt
+#
+# On Google Colab, torch is preinstalled with CUDA; the notebook installs the rest.
+# Exact versions of the verified local smoke-test run: requirements-bert.lock.txt.
+
+torch>=2.5                 # CUDA build on Colab; CPU/MPS build locally
+transformers>=4.46,<5      # AutoModelForSequenceClassification, tokenizers
+pandas~=3.1.0              # same data handling as the baselines
+numpy>=2.0,<3
+scikit-learn==1.9.1        # metrics shared with src/baseline.py
+matplotlib~=3.11.0         # confusion-matrix figure
+joblib
+pytest~=9.1.0

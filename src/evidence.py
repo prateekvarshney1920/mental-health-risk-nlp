@@ -159,3 +159,87 @@ def load_data_summary() -> dict[str, Any]:
         "overlap_counts": split["overlap_counts"],
         "random_seed": split["random_seed"],
     }
+
+
+# ---------------------------------------------------------------------------
+# Optional evidence added after the Phase 2 selection (EXP-022, EXP-080).
+# Missing files return None so the dashboard can still run without them.
+# ---------------------------------------------------------------------------
+RF_VALIDATION = EXPERIMENTS_EVIDENCE / "random_forest_validation.json"
+XAI_EVIDENCE = REPO_ROOT / "evidence" / "explainability"
+XAI_EVALUATION = XAI_EVIDENCE / "xai_evaluation.json"
+XAI_DELETION_PNG = XAI_EVIDENCE / "deletion_curves.png"
+
+
+def load_baseline_comparison() -> list[dict[str, Any]] | None:
+    """Validation-split metrics for all three TF-IDF baselines, best macro-F1 first.
+
+    LR and LinearSVC come from baseline_results.json (EXP-020), Random Forest from
+    random_forest_validation.json (EXP-022). None if the Random Forest file is absent.
+    """
+    if not RF_VALIDATION.exists():
+        return None
+    val = _read_json(BASELINE_RESULTS)["validation"]
+    rf = _read_json(RF_VALIDATION)
+    sources = {
+        "logistic_regression": (val["logistic_regression"], "EXP-020"),
+        "linear_svc": (val["linear_svc"], "EXP-020"),
+        "random_forest": (rf["validation_metrics"], "EXP-022"),
+    }
+    rows = []
+    for name, (m, exp_id) in sources.items():
+        if list(m["confusion_matrix_labels"]) != CLASS_ORDER:
+            raise EvidenceError(f"Unexpected label order in validation metrics for {name}.")
+        rows.append({
+            "model": name,
+            "experiment": exp_id,
+            "accuracy": float(m["accuracy"]),
+            "macro_f1": float(m["macro_f1"]),
+            "weighted_f1": float(m["weighted_f1"]),
+            "per_class_f1": {c: float(m["per_class"][c]["f1"]) for c in CLASS_ORDER},
+        })
+    if abs(rf["comparison_val_macro_f1"]["linear_svc"] - sources["linear_svc"][0]["macro_f1"]) > 1e-12:
+        raise EvidenceError("random_forest_validation.json disagrees with baseline_results.json.")
+    return sorted(rows, key=lambda r: -r["macro_f1"])
+
+
+def load_xai_summary() -> dict[str, Any] | None:
+    """Summary of the coefficient / LIME / SHAP comparison (EXP-080), or None."""
+    if not XAI_EVALUATION.exists():
+        return None
+    r = _read_json(XAI_EVALUATION)
+    return {"sample": r["sample"], "methods": r["methods"], "deletion_k": r["deletion_k"], **r["summary"]}
+
+
+RISK_EVIDENCE = REPO_ROOT / "evidence" / "risk"
+RISK_EVALUATION = RISK_EVIDENCE / "risk_evaluation.json"
+RISK_RELIABILITY_PNG = RISK_EVIDENCE / "reliability_diagram.png"
+RISK_SCORES_PNG = RISK_EVIDENCE / "risk_score_by_label.png"
+
+
+def load_risk_summary() -> dict[str, Any] | None:
+    """Test evaluation of the experimental risk layer (EXP-061), or None."""
+    if not RISK_EVALUATION.exists():
+        return None
+    r = _read_json(RISK_EVALUATION)
+    tab = r["bands"]["true_label_by_band"]
+    if sum(sum(row.values()) for row in tab.values()) != r["n"]:
+        raise EvidenceError("risk_evaluation.json band table does not add up to n.")
+    return {k: r[k] for k in ("n", "design", "calibration", "bands", "crisis_rule", "no_vocabulary_texts")}
+
+
+TEMPORAL_EVIDENCE = REPO_ROOT / "evidence" / "temporal"
+TEMPORAL_SIMULATION = TEMPORAL_EVIDENCE / "temporal_simulation.json"
+TEMPORAL_TRADEOFF_PNG = TEMPORAL_EVIDENCE / "alpha_tradeoff.png"
+
+
+def load_temporal_summary() -> dict[str, Any] | None:
+    """Trend-setting simulation (EXP-100), or None. Checks the app's settings match it."""
+    if not TEMPORAL_SIMULATION.exists():
+        return None
+    from src.temporal import TREND_ALPHA, TREND_DELTA
+
+    r = _read_json(TEMPORAL_SIMULATION)
+    if (r["chosen"]["alpha"], r["chosen"]["delta"]) != (TREND_ALPHA, TREND_DELTA):
+        raise EvidenceError("src/temporal.py settings differ from temporal_simulation.json.")
+    return {k: r[k] for k in ("design", "chosen", "oof_chosen", "test_chosen", "oof_no_smoothing_same_delta")}

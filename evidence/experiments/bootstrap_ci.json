@@ -1,0 +1,54 @@
+{
+  "timestamp_utc": "2026-11-27T10:02:01.961341+00:00",
+  "experiment_id": "EXP-023",
+  "model": "models/baseline_linear_svc.joblib (EXP-021)",
+  "data": "data/processed/test.csv (post hoc; no retraining or selection)",
+  "method": "Nonparametric percentile bootstrap, 2000 resamples of 4893 rows, seed 42, 95% interval",
+  "n_test": 4893,
+  "metrics": {
+    "accuracy": {
+      "estimate": 0.7980788882076436,
+      "ci_low": 0.7872470876762723,
+      "ci_high": 0.8097332924586144,
+      "std": 0.005740529002971867
+    },
+    "macro_f1": {
+      "estimate": 0.7854136951861777,
+      "ci_low": 0.7734626919931105,
+      "ci_high": 0.7974409247858304,
+      "std": 0.006136604708430861
+    },
+    "weighted_f1": {
+      "estimate": 0.7961557691918045,
+      "ci_low": 0.7852574489798416,
+      "ci_high": 0.8081385722687684,
+      "std": 0.0058437858563006
+    },
+    "f1_anxiety": {
+      "estimate": 0.8130563798219584,
+      "ci_low": 0.7866509940877278,
+      "ci_high": 0.8390153824833703,
+      "std": 0.013061025617604955
+    },
+    "f1_depression": {
+      "estimate": 0.7084527220630372,
+      "ci_low": 0.6890005499116792,
+      "ci_high": 0.728276446110043,
+      "std": 0.009911810810222594
+    },
+    "f1_normal": {
+      "estimate": 0.9183128670581954,
+      "ci_low": 0.9085101104881653,
+      "ci_high": 0.9275677736320321,
+      "std": 0.004764909431471672
+    },
+    "f1_suicidal": {
+      "estimate": 0.7018328118015199,
+      "ci_low": 0.6793468760654974,
+      "ci_high": 0.7227256498104344,
+      "std": 0.011118971700188524
+    }
+  },
+  "python_version": "3.12.6",
+  "platform": "macOS-26.3.1-arm64-arm-64bit"
+}

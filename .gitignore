@@ -11,6 +11,7 @@ dist/
 
 # ---- Virtual environments ----
 .venv/
+.venv-bert/
 venv/
 env/
 ENV/
@@ -105,3 +106,5 @@ temp/
 models/*
 !models/README.md
 !models/baseline_linear_svc.joblib
+# Experimental risk-layer calibrator (~1 KB), fitted by src/risk.py (EXP-060).
+!models/risk_calibrator.joblib

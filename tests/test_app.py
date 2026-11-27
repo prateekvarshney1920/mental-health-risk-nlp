@@ -99,7 +99,7 @@ def app():
 def test_app_starts_with_tabs_disclaimer_and_metrics(app):
     assert not app.exception
     assert not app.error
-    assert [t.label for t in app.tabs] == ["Classify text", "Model results", "About & limitations"]
+    assert [t.label for t in app.tabs] == ["Classify text", "Session trend", "Model results", "About & limitations"]
     assert any("not** a clinical diagnosis" in w.value for w in app.warning)
     metrics = {m.label: m.value for m in app.metric}
     r = load_test_results()
@@ -146,3 +146,80 @@ def test_app_classifies_and_explains(app):
     assert not app.exception
     assert [m.value for m in app.metric if m.label == "Predicted dataset category"] == predicted
     assert any("intercept" in m.value and other in m.value for m in app.markdown)
+
+
+def test_app_shows_three_baselines_and_xai_comparison(app):
+    tables = [d.value for d in app.dataframe]
+    models = [list(t["Model"]) for t in tables if "Model" in t.columns]
+    assert models and models[0][0] == "LinearSVC" and "Random Forest" in models[0]
+    methods = [list(t["Method"]) for t in tables if "Method" in t.columns]
+    assert methods and {"LIME", "SHAP", "Coefficient (exact)", "Random words"} <= set(methods[0])
+
+
+def test_app_runs_lime_and_shap_on_request(app):
+    pytest.importorskip("lime")
+    pytest.importorskip("shap")
+    app.text_area[0].input("I keep worrying about everything and my heart races before exams.")
+    app.button[0].click().run()
+    assert not any("**LIME**" in m.value for m in app.markdown)  # computed only on request
+    next(b for b in app.button if b.key == "run_xai").click().run()
+    assert not app.exception
+    text = " ".join(m.value for m in app.markdown)
+    assert "**LIME**" in text and "surrogate fit" in text
+    assert "**SHAP**" in text and "base value" in text
+
+
+def test_app_shows_experimental_risk_indicator(app):
+    from src.risk import CALIBRATOR_PATH
+
+    if not CALIBRATOR_PATH.exists():
+        pytest.skip("Risk calibrator not present")
+    app.text_area[0].input("Had a great lunch with friends, the weather was lovely today.")
+    app.button[0].click().run()
+    assert not app.exception
+    metrics = {m.label: m.value for m in app.metric}
+    assert metrics["Risk band"].split(" (")[0] in {"Low", "Moderate", "High", "Not shown"}
+    assert 0.0 <= float(metrics["Risk score"]) <= 1.0
+    assert any("not clinically validated" in c.value for c in app.caption)
+    assert "Band agreement" in metrics  # results tab, read from evidence
+
+
+def test_app_shows_support_for_self_harm_language(app):
+    from src.risk import CALIBRATOR_PATH, SUPPORT_MESSAGE
+
+    if not CALIBRATOR_PATH.exists():
+        pytest.skip("Risk calibrator not present")
+    app.text_area[0].input("I want to die and I have thought about ending my life.")
+    app.button[0].click().run()
+    assert not app.exception
+    assert any(SUPPORT_MESSAGE in e.value for e in app.error)
+
+
+def test_app_session_trend_collects_entries_and_loads_demo(app):
+    from src.risk import CALIBRATOR_PATH
+
+    if not CALIBRATOR_PATH.exists():
+        pytest.skip("Risk calibrator not present")
+    next(b for b in app.button if b.key == "clear_history").click().run()
+    assert any("No entries yet" in i.value for i in app.info)
+    for t in ["Lovely walk in the park today.", "I feel tired and empty.", "Nothing matters anymore."]:
+        app.text_area[0].input(t)
+        app.button[0].click().run()
+    assert not app.exception
+    tables = [d.value for d in app.dataframe if "Trend" in d.value.columns]
+    assert tables and list(tables[0]["Entry"]) == [1, 2, 3]
+    assert any("After 3 entries" in m.value for m in app.markdown)
+
+    next(b for b in app.button if b.key == "load_demo_sequence").click().run()
+    assert not app.exception
+    tables = [d.value for d in app.dataframe if "Trend" in d.value.columns]
+    assert len(tables[0]) == 5  # replaces the session with the five demo examples
+
+
+def test_app_shows_trend_settings_evidence(app):
+    from src.evidence import TEMPORAL_SIMULATION
+
+    if not TEMPORAL_SIMULATION.exists():
+        pytest.skip("Temporal evidence not present")
+    tables = [d.value for d in app.dataframe if "With smoothing (test)" in d.value.columns]
+    assert tables and "20 Normal posts" in list(tables[0]["Session"])

@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 26 October 2026 · Phase 2 baseline + local demo
+Last updated: 27 November 2026 · Phase 2 complete (incl. Random Forest) + Phase 4 experimental risk layer + Phase 5 LIME/SHAP + Phase 6 experimental session trend
 
 This file is the single source of truth for what exists. It is updated as part of the commit that changes a module's status — never in advance of it.
 
@@ -26,7 +26,7 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 | Literature survey | Unverified | Synopsis §1.2 (not in repository) | Seven studies; each must be re-checked against the source paper before citation |
 | Research gap analysis (G1–G4) | Unverified | Synopsis §1.2 (not in repository) | Explanation, graded risk, temporal view, deployment |
 | System architecture design | Done | `docs/architecture.md` | Design only |
-| Risk band specification | Unverified | Synopsis Table 1.4 (not in repository) | Design parameters, never validated; deliberately not used in the demo |
+| Risk band specification | Done (experimental) | `src/risk.py`, `docs/RISK_LAYER.md` | Own design values (weights 0/0.5/0.5/1, thresholds 0.25/0.75), fixed before test evaluation; not clinically validated. Synopsis Table 1.4 is not in the repository and was not used |
 | Ethics and scope boundary | Done | `README.md` §10 | |
 
 ## Data
@@ -53,11 +53,12 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 | Logistic Regression | Done | `src/baseline.py`, `evidence/experiments/baseline_results.json` | L-BFGS, C=1.0, validation macro-F1 0.7712 |
 | SVM (LinearSVC) | Done | `src/baseline.py`, `models/baseline_linear_svc.joblib` | Selected by validation macro-F1 0.7717 (margin 0.0006 over LR, effectively a tie); test macro-F1 0.7854 |
 | Saved model artefact | Done | `models/baseline_linear_svc.joblib`, `models/README.md` | Tracked in Git (7 MB), SHA-256 recorded; loads without version warnings in the pinned environment and reproduces the saved test confusion matrix |
-| Random Forest | Future | — | Optional; deferred |
-| BERT fine-tuning | Not started | — | Phase 3 |
+| Lexicon baselines | Done | `src/lexicon_baseline.py`, `evidence/experiments/lexicon_baseline.json`, EXP-024 | VADER only 0.285, keywords 0.520, both 0.528 validation macro-F1 (TF-IDF SVM 0.772); validation only |
+| Random Forest | Done | `src/random_forest.py`, `evidence/experiments/random_forest_validation.json` | EXP-022. Validation only (test untouched): macro-F1 0.6133, well below LR/LinearSVC; selection unchanged |
+| BERT fine-tuning | In progress (pipeline ready, not trained) | `src/bert_train.py`, `src/bert_model.py`, `notebooks/bert_finetune_colab.ipynb`, `tests/test_bert.py` | Same splits (content fingerprints checked), epoch selected on validation macro-F1, single test evaluation. Smoke-tested locally on MPS with `prajjwal1/bert-tiny` (800 rows, validation only). Full run EXP-040 needs a GPU (Colab) |
 | RoBERTa | Future | — | Lowest priority |
 | MentalBERT | Future | — | Domain-specific benchmark |
-| Model training runs | Done | `docs/experiment-log.md` EXP-020, EXP-021 | Seed 42 |
+| Model training runs | Done | `docs/experiment-log.md` EXP-020, EXP-021, EXP-022 | Seed 42 |
 | Model validation | Done | `evidence/experiments/baseline_results.json` | 4,893 validation rows; selection completed |
 | Model testing | Done | `evidence/experiments/baseline_results.json` | Single test evaluation on 4,893 held-out rows |
 
@@ -70,46 +71,48 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 | Recall | Done | `evidence/experiments/baseline_results.json` | Test macro recall 77.87% |
 | F1 (macro and weighted) | Done | `evidence/experiments/baseline_results.json` | Test macro-F1 78.54%, weighted-F1 79.62% |
 | Confusion matrices | Done | `evidence/experiments/*.png`, `*.csv` | Validation and test |
-| Model comparison | Done | `evidence/experiments/baseline_results.json` | LR vs LinearSVC under identical TF-IDF features |
+| Confidence intervals | Done (baseline) | `src/bootstrap_ci.py`, `evidence/experiments/bootstrap_ci.json`, EXP-023 | Test macro-F1 0.785 [0.774, 0.797]; paired bootstrap ready for BERT |
+| Model comparison | Done | `evidence/experiments/baseline_results.json`, `random_forest_validation.json` | LR vs LinearSVC vs Random Forest under identical TF-IDF features (validation) |
 | Error analysis | Done (baseline) | `src/error_analysis.py`, `docs/ERROR_ANALYSIS.md`, EXP-120 | Depression↔Suicidal: 563 of 988 test errors; vocabulary overlap between labels; ~half of these errors are near-ties |
 
 ## Risk layer
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Risk score generation | Unverified | HTML prototype (not in repository) | No model-derived risk score exists. The demo deliberately does not map categories to risk |
-| Low / Moderate / High banding | Unverified | HTML prototype (not in repository) | Thresholds never validated |
-| Confidence | Not started | — | LinearSVC decision scores are uncalibrated and are shown only as such |
-| Borderline handling | Unverified | HTML prototype (not in repository) | |
-| Abstention | Unverified | HTML prototype (not in repository) | The demo flags input with no known vocabulary but does not abstain |
-| Crisis / resource rule | Unverified | HTML prototype (not in repository) | The demo shows a general disclaimer only; no helpline numbers (not verified) |
+| Risk score generation | Done (experimental) | `src/risk.py`, `tests/test_risk.py`, EXP-060/061 | Σ calibrated probability × category weight, in [0, 1] |
+| Low / Moderate / High banding | Done (experimental) | `evidence/risk/risk_evaluation.json` | Test agreement with label-implied band 81.5%; Suicidal banded High 63.6%, Low 2.4%. Thresholds not clinically validated |
+| Confidence | Done | `src/risk.py`, EXP-060 | Calibrator on out-of-fold scores; test ECE 0.176 → 0.010. Band confidence = probability of the band's categories |
+| Borderline handling | Done (experimental) | `src/risk.py` | ±0.05 around each threshold; 11.2% of test texts, agreement 54.6% inside vs 84.9% outside |
+| Abstention | Done (experimental) | `src/risk.py` | No band below 50% band confidence or with no known vocabulary; 5.8% of test texts; agreement 84.6% when banded |
+| Crisis / resource rule | Partial | `src/risk.py` `CRISIS_PATTERNS`, EXP-061 | Independent pattern rule, OR-gated; catches 130 of 408 Suicidal texts not banded High. Shows a general support message; **no helpline numbers until verified** (`VERIFIED_RESOURCES` is empty) |
 
 ## Explainability
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Per-prediction explanation | Done | `src/explain.py`, `tests/test_explain.py` | Exact linear decomposition: score = intercept + Σ TF-IDF × coefficient. Tested against `decision_function`. **Not SHAP or LIME** |
+| Per-prediction explanation | Done | `src/explain.py`, `tests/test_explain.py` | Exact linear decomposition: score = intercept + Σ TF-IDF × coefficient. Tested against `decision_function`. The reference explanation for the linear model |
 | Global feature weights | Done | `evidence/experiments/baseline_results.json` | Top-20 coefficients per class |
-| SHAP | Not started | — | Optional future extension. The `shap` library has never been run in this project |
-| LIME | Not started | — | Optional future extension. The `lime` library has never been run in this project |
-| Explanation interface | Done | `app/streamlit_app.py` | Term tables for any category, labelled as coefficient contributions |
+| SHAP | Done | `src/xai.py`, `tests/test_xai.py`, EXP-080 | Partition explainer with Text masker, on the raw decision score. Additive to 1.8e-15. Least faithful of the three on long texts |
+| LIME | Done | `src/xai.py`, `tests/test_xai.py`, EXP-080 | LimeTextExplainer, 1000 samples, seed 42. Mean surrogate R² 0.850; slightly most faithful under word deletion |
+| Explanation evaluation | Done | `src/xai_evaluation.py`, `docs/EXPLAINABILITY.md`, `evidence/explainability/` | 400 test texts: deletion faithfulness vs random, pairwise agreement, additivity |
+| Explanation interface | Done | `app/streamlit_app.py` | Coefficient term tables for any category, plus on-request LIME and SHAP with highlighted text; method comparison in the Results tab |
 
 ## Temporal analysis
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Sequential storage | Unverified | HTML prototype (not in repository) | Out of demo scope |
-| EWMA smoothing | Unverified | HTML prototype (not in repository) | |
-| Change detection | Unverified | HTML prototype (not in repository) | |
-| Trend visualisation | Unverified | HTML prototype (not in repository) | |
+| Sequential storage | Done (API) | `src/session_store.py`, `src/api.py` | API sessions store scores under a hashed token; the Streamlit demo keeps entries in browser memory only |
+| EWMA smoothing | Done (experimental) | `src/temporal.py`, `tests/test_temporal.py`, EXP-100 | alpha = 0.2, chosen by simulation on out-of-fold scores (synthetic sessions) |
+| Change detection | Done (experimental) | `src/temporal.py`, EXP-100 | Rise/fall of >= 0.25 from the session's own baseline. Test: false alerts 2.6-8.3% in stable Normal/Anxiety/Depression sessions; Normal->Suicidal flagged in ~2 entries; Depression->Suicidal flagged in 48.5% |
+| Trend visualisation | Done | `app/streamlit_app.py` (Session trend tab) | Entry scores, EWMA line, band zones, rise/fall flags, hover tooltips, table, illustrative sequence |
 
 ## System
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
 | Demo dashboard | Done | `app/streamlit_app.py`, `tests/test_app.py`, `docs/DEMO_GUIDE.md` | Local Streamlit app: classification, explanation, verified results, limitations, disclaimer. Verified headlessly and in a browser |
-| Backend API | Not started | — | Phase 7. The demo calls the model in-process |
-| Database | Not started | — | Not needed for the demo |
+| Backend API | Done (local) | `src/api.py`, `tests/test_api.py`, `docs/API.md` | FastAPI: analyze (exact/LIME/SHAP explanation, risk, support), sessions, trend, model info. 503 instead of any fallback; text never stored or logged. The dashboard uses it when `MHRNLP_API_URL` is set (identical results, tested); otherwise it scores in-process |
+| Database | Done (prototype) | `src/session_store.py` | SQLite: scores only, under a SHA-256-hashed session token, 24 h expiry, 200 entries per session. PostgreSQL decision still open |
 | Frontend UI/UX (full system) | Not started | — | Synopsis specifies React; open decision 2 |
 | Privacy measures (demo) | Partial | `.streamlit/config.toml`, `app/streamlit_app.py` | Binds to localhost, usage statistics off, entered text kept in session memory only. No server-side privacy design yet |
 | Anonymous session handling | Unverified | HTML prototype (not in repository) | |
@@ -119,9 +122,9 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Testing | Done (current scope) | `tests/` | 85 tests: data loader 17, preprocess 6, baseline 22, explanation 21, analyses 8, app smoke 11. All pass in the pinned environment |
-| Experiment log | Done | `docs/experiment-log.md` | EXP-001, EXP-002, EXP-020, EXP-021, EXP-120 |
-| Research evidence collection | Partial | `evidence/data/`, `evidence/experiments/`, `evidence/errors/` | Data audit, baseline results, error analysis, artefact check |
+| Testing | Done (current scope) | `tests/` | 234 tests. Demo environment: 231 pass, 3 BERT training tests skip (no torch); all 9 BERT tests pass in the BERT environment (`requirements-bert.txt`). Breakdown: data loader 17, preprocess 6, baseline 22, explanation 21, analyses 8, app smoke 17, LIME/SHAP/Random Forest 26, risk layer 55, temporal 17, BERT 9, bootstrap 5, API 18, lexicon 5, API client and API-mode dashboard 8. All pass in their pinned environments |
+| Experiment log | Done | `docs/experiment-log.md` | EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-060, EXP-061, EXP-080, EXP-100, EXP-120 |
+| Research evidence collection | Partial | `evidence/data/`, `evidence/experiments/`, `evidence/errors/`, `evidence/explainability/`, `evidence/risk/`, `evidence/temporal/` | Data audit, baseline results, error analysis, artefact check, explanation evaluation, risk layer, trend simulation |
 | Demo readiness | Done | `docs/DEMO_GUIDE.md`, `docs/demo/demo_examples.json` | Five illustrative examples, including a failure case |
 
 ---
@@ -131,7 +134,7 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 Recorded rather than silently resolved.
 
 1. **Frontend framework.** The synopsis specifies React. The working demo is a local Streamlit app, chosen for the guide demo; the full-system frontend is still open decision 2.
-2. **Database.** The synopsis specifies PostgreSQL. No database exists, and the demo does not need one. Open decision 3.
-3. **Explainability method.** The synopsis places SHAP and LIME in Semester 8. The demo uses an exact coefficient decomposition, which is appropriate for a linear model. Whether SHAP/LIME are still required needs the guide's agreement.
+2. **Database.** The synopsis specifies PostgreSQL. The prototype API uses SQLite (one file, no server) for score-only session storage; whether production needs PostgreSQL is still open decision 3.
+3. **Explainability method.** The synopsis places SHAP and LIME in Semester 8. Both are now implemented and evaluated against the exact coefficient decomposition (EXP-080). For the linear baseline the coefficient view stays the reference; LIME and SHAP are ready for the Phase 3 transformer.
 4. **Second review status claims.** The Review 2 presentation asserted work that was not substantiated at the time. Treated as `Unverified`.
 5. **HTML prototype.** `docs/architecture.md` describes a rule-based single-file HTML prototype, but no such file is in this repository. Its rows above are `Unverified` until it is added or retired.

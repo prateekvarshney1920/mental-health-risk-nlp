@@ -1,0 +1,222 @@
+{
+  "timestamp_utc": "2026-11-27T04:46:22.116347+00:00",
+  "experiment_id": "EXP-061",
+  "status": "EXPERIMENTAL risk layer; design values fixed before this run; not clinically validated.",
+  "data": "data/processed/test.csv (single evaluation of the risk layer)",
+  "n": 4893,
+  "design": {
+    "risk_weights": {
+      "Normal": 0.0,
+      "Anxiety": 0.5,
+      "Depression": 0.5,
+      "Suicidal": 1.0
+    },
+    "thresholds": [
+      0.25,
+      0.75
+    ],
+    "borderline_margin": 0.05,
+    "confidence_floor": 0.5
+  },
+  "calibration": {
+    "uncalibrated_softmax": {
+      "nll": 0.651042544101833,
+      "brier": 0.33555298599847616,
+      "ece_top_label": 0.1762666198049151,
+      "accuracy": 0.7980788882076436,
+      "mean_confidence": 0.6218122684027285
+    },
+    "calibrated": {
+      "nll": 0.4836290055309574,
+      "brier": 0.27306337039118045,
+      "ece_top_label": 0.009820108036989336,
+      "accuracy": 0.8031882280809319,
+      "mean_confidence": 0.7969108102880454
+    },
+    "reliability_uncalibrated": [
+      {
+        "lo": 0.2,
+        "hi": 0.30000000000000004,
+        "n": 26,
+        "mean_confidence": 0.28792846752912565,
+        "accuracy": 0.3076923076923077
+      },
+      {
+        "lo": 0.30000000000000004,
+        "hi": 0.4,
+        "n": 465,
+        "mean_confidence": 0.3598501687183496,
+        "accuracy": 0.46881720430107526
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.5,
+        "n": 879,
+        "mean_confidence": 0.4531317303598339,
+        "accuracy": 0.6245733788395904
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6000000000000001,
+        "n": 842,
+        "mean_confidence": 0.5488924452415073,
+        "accuracy": 0.7577197149643705
+      },
+      {
+        "lo": 0.6000000000000001,
+        "hi": 0.7000000000000001,
+        "n": 906,
+        "mean_confidence": 0.6505038090026826,
+        "accuracy": 0.8863134657836644
+      },
+      {
+        "lo": 0.7000000000000001,
+        "hi": 0.8,
+        "n": 947,
+        "mean_confidence": 0.7485580148465181,
+        "accuracy": 0.9355860612460402
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 691,
+        "mean_confidence": 0.8414735213306606,
+        "accuracy": 0.9681620839363242
+      },
+      {
+        "lo": 0.9,
+        "hi": 1.0,
+        "n": 137,
+        "mean_confidence": 0.9309608507266288,
+        "accuracy": 0.9781021897810219
+      }
+    ],
+    "reliability_calibrated": [
+      {
+        "lo": 0.2,
+        "hi": 0.30000000000000004,
+        "n": 2,
+        "mean_confidence": 0.2853498449202372,
+        "accuracy": 0.0
+      },
+      {
+        "lo": 0.30000000000000004,
+        "hi": 0.4,
+        "n": 64,
+        "mean_confidence": 0.371903505638602,
+        "accuracy": 0.3125
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.5,
+        "n": 261,
+        "mean_confidence": 0.4588287026627043,
+        "accuracy": 0.5095785440613027
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6000000000000001,
+        "n": 625,
+        "mean_confidence": 0.55026021001636,
+        "accuracy": 0.5584
+      },
+      {
+        "lo": 0.6000000000000001,
+        "hi": 0.7000000000000001,
+        "n": 601,
+        "mean_confidence": 0.6491525687445421,
+        "accuracy": 0.6356073211314476
+      },
+      {
+        "lo": 0.7000000000000001,
+        "hi": 0.8,
+        "n": 595,
+        "mean_confidence": 0.7529002150199877,
+        "accuracy": 0.7848739495798319
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 717,
+        "mean_confidence": 0.8530987181002284,
+        "accuracy": 0.8605299860529986
+      },
+      {
+        "lo": 0.9,
+        "hi": 1.0,
+        "n": 2028,
+        "mean_confidence": 0.9671878922106896,
+        "accuracy": 0.9674556213017751
+      }
+    ]
+  },
+  "bands": {
+    "n": 4893,
+    "band_distribution": {
+      "Low": 1750,
+      "Moderate": 2176,
+      "High": 967
+    },
+    "true_label_by_band": {
+      "Anxiety": {
+        "Low": 21,
+        "Moderate": 508,
+        "High": 3
+      },
+      "Depression": {
+        "Low": 59,
+        "Moderate": 1126,
+        "High": 241
+      },
+      "Normal": {
+        "Low": 1643,
+        "Moderate": 161,
+        "High": 11
+      },
+      "Suicidal": {
+        "Low": 27,
+        "Moderate": 381,
+        "High": 712
+      }
+    },
+    "band_agreement": 0.8152462701818926,
+    "band_macro_f1": 0.7981919690762235,
+    "suicidal_banded_high": 0.6357142857142857,
+    "suicidal_banded_low": 0.024107142857142858,
+    "normal_banded_high": 0.006060606060606061,
+    "borderline_rate": 0.11158798283261803,
+    "band_agreement_borderline": 0.5457875457875457,
+    "band_agreement_not_borderline": 0.849091327352197,
+    "confidence_floor": 0.5,
+    "abstention_rate": 0.057633353770692786,
+    "band_agreement_non_abstained": 0.8458035133376708,
+    "band_agreement_abstained": 0.31560283687943264,
+    "mean_score_by_true_label": {
+      "Anxiety": 0.47940139989004826,
+      "Depression": 0.5979481331700646,
+      "Normal": 0.0766973613222673,
+      "Suicidal": 0.7732297972199517
+    }
+  },
+  "no_vocabulary_texts": 24,
+  "crisis_rule": {
+    "patterns": "src/risk.py CRISIS_PATTERNS",
+    "fire_rate_by_true_label": {
+      "Anxiety": 0.016917293233082706,
+      "Depression": 0.18162692847124826,
+      "Normal": 0.0011019283746556473,
+      "Suicidal": 0.47410714285714284
+    },
+    "suicidal_not_banded_high": 408,
+    "suicidal_not_banded_high_caught_by_rule": 130,
+    "support_shown_rate_by_true_label": {
+      "Anxiety": 0.022556390977443608,
+      "Depression": 0.2805049088359046,
+      "Normal": 0.006611570247933884,
+      "Suicidal": 0.7517857142857143
+    }
+  },
+  "sklearn_version": "1.9.1",
+  "python_version": "3.12.6",
+  "platform": "macOS-26.3.1-arm64-arm-64bit"
+}

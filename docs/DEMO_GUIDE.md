@@ -6,8 +6,9 @@ How to set up, launch and present the local demo of the TF-IDF + LinearSVC basel
 
 | Tab | Contents |
 |---|---|
-| **Classify text** | Text box and **Classify** button → predicted dataset category, the four class decision scores (uncalibrated, not probabilities), and the terms that pushed the score towards or away from any chosen category |
-| **Model results** | Held-out test metrics (4,893 samples), per-category table, confusion matrix (Anxiety, Depression, Normal, Suicidal), validation model-selection margin |
+| **Classify text** | Text box and **Classify** button → predicted dataset category, the four class decision scores (uncalibrated, not probabilities), and the terms that pushed the score towards or away from any chosen category; on request, LIME and SHAP explanations with the text highlighted word by word |
+| **Session trend** | Every classified text in this session in order: entry scores, smoothed trend line, band zones and rise/fall flags (experimental); a button loads an illustrative five-entry sequence |
+| **Model results** | Held-out test metrics (4,893 samples), per-category table, confusion matrix (Anxiety, Depression, Normal, Suicidal), validation model-selection margin, all three baselines on validation (incl. Random Forest), the coefficient vs LIME vs SHAP comparison (EXP-080), and the experimental risk layer evaluation (EXP-061) |
 | **About & limitations** | Dataset and labels, preprocessing and split, model configuration, limitations, disclaimer |
 
 The disclaimer is shown at the top of every view. Entered text is held in the browser session's memory only, never written to disk, and the app makes no external calls (`.streamlit/config.toml` turns usage statistics off).
@@ -55,7 +56,10 @@ Optional check before presenting (about 1 minute):
 1. **Disclaimer first.** Point at the banner: this is a text classifier over dataset categories, not a diagnosis or risk assessment.
 2. **Model results tab.** Accuracy 79.81%, macro-F1 78.54%, weighted-F1 79.62% on 4,893 held-out texts. The confusion matrix shows the main error, Depression ↔ Suicidal. LinearSVC beat Logistic Regression on validation by only 0.0006, which is effectively a tie.
 3. **Classify text tab.** Run the five examples below (copy them from `docs/demo/demo_examples.json`). For each one, show the predicted category, the decision scores and the term tables. Switch the category selector to show what pushes the text *away* from a category.
-4. **Explain the explanation.** Each decision score = intercept + Σ (TF-IDF value × learned coefficient). The decomposition is exact for this linear model. It is not SHAP or LIME, and it describes the model's scoring, not the writer's state of mind.
+4. **Explain the explanation.** Each decision score = intercept + Σ (TF-IDF value × learned coefficient). The decomposition is exact for this linear model. It describes the model's scoring, not the writer's state of mind.
+3a. **Experimental risk indicator.** Below the scores: risk band, risk score (0–1) and band confidence, with calibrated probabilities. Say clearly that the weights and thresholds are design choices, not clinical cut-offs. Try a mixed text to show the borderline and "no band shown" states, and a text with self-harm language to show the support message from the independent crisis rule.
+3b. **Session trend.** Open the tab and press **Load illustrative sequence**: five demo texts from everyday to distressed. The orange dots are single entries; the blue trend line moves more slowly, and a rise is flagged once it climbs 0.25 above its low point. Say clearly that the settings were tuned on synthetic sessions, not real histories.
+4a. **LIME and SHAP.** Press **Run LIME and SHAP** for the first example. Blue words pushed the score towards the category, orange away. Point out that "restless" dominates all three methods (the known Anxiety artefact), and that the Results tab shows how faithful each method is: deleting their top 5 words drops the score about ten times more than deleting 5 random words (`docs/EXPLAINABILITY.md`).
 5. **About tab.** Dataset provenance, the possible Anxiety translation artefact, unverified upstream licences, single-dataset limits.
 
 ## Five illustrative examples

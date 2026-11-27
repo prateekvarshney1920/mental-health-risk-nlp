@@ -1,6 +1,6 @@
 # notebooks/
 
-Jupyter notebooks for exploration and analysis. **No notebooks exist yet** — each is created when its phase begins.
+Jupyter notebooks for exploration and analysis. Each is created when its phase begins.
 
 ## Planned notebooks
 
@@ -9,7 +9,7 @@ Jupyter notebooks for exploration and analysis. **No notebooks exist yet** — e
 | `01_data_exploration.ipynb` | 1 | Inspect the raw dataset: row counts, label values, text length, duplicates, sample reading |
 | `02_preprocessing_validation.ipynb` | 1 | Verify the preprocessing pipeline on known inputs; before/after comparison |
 | `03_baseline_models.ipynb` | 2 | TF-IDF baselines, metrics, confusion matrices |
-| `04_bert_experiment.ipynb` | 3 | Fine-tuning runs and training curves |
+| `bert_finetune_colab.ipynb` | 3 | **Exists.** Runs `src/bert_train.py` on a Colab GPU: rebuild splits, smoke test, EXP-040, download outputs |
 | `05_model_evaluation.ipynb` | 10 | Comparison across all models on the shared split |
 | `06_explainability.ipynb` | 5 | SHAP and LIME worked examples and agreement analysis |
 | `07_error_analysis.ipynb` | 10 | Categorisation of misclassified instances |

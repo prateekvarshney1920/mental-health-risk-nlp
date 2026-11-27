@@ -41,3 +41,20 @@ shasum -a 256 models/baseline_linear_svc.joblib
 baselines, re-runs selection on validation and overwrites this file and the evidence.
 Check the new SHA-256 and confusion matrix against the values above before relying on
 it. A re-run is a new experiment and gets a new log entry.
+
+## risk_calibrator.joblib
+
+The experimental risk layer's calibrator (`docs/RISK_LAYER.md`): a dict holding a
+multinomial `LogisticRegression` that maps the baseline's four decision scores to
+probabilities, plus the base model's file name and class order.
+
+| Field | Value |
+|---|---|
+| Produced by | `python src/risk.py` (run EXP-060) |
+| Fitted on | 5-fold out-of-fold LinearSVC scores over train+val (44,041 rows); test not used |
+| Applies to | `baseline_linear_svc.joblib` only (checked on load) |
+| Saved with | scikit-learn 1.9.1, NumPy 2.x, Python 3.12.6 (macOS arm64) |
+| Size | 1,330 bytes |
+| SHA-256 | `93dc3a9766ec182503dbce8be3b5ebb738c29122c5b21935faf8725eeda0caf1` |
+
+Not clinically validated. Refitting reproduces it under the pinned environment.
