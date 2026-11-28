@@ -363,6 +363,91 @@ def train(
     return result
 
 
+def evaluate_checkpoint(
+    checkpoint_dir: Path,
+    cfg: dict[str, Any],
+    processed_dir: Path = PROCESSED_DIR,
+    evidence_path: Path | None = None,
+    note: str = "",
+    check_splits: bool = True,
+    device_name: str | None = None,
+) -> dict[str, Any]:
+    """Score an existing checkpoint on validation and, once, on test; no training.
+
+    For a run whose training was interrupted: the checkpoint on disk is the best epoch
+    by validation macro-F1 among the epochs that completed. Records that honestly via
+    `note`; per-epoch history is not available in this mode.
+    """
+    import torch
+    import transformers
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    t_start = time.perf_counter()
+    set_seed(cfg["seed"])
+    device = pick_device(device_name)
+    checkpoint_dir = Path(checkpoint_dir)
+    run_name = cfg.get("run_name") or cfg["model_name"].split("/")[-1]
+    evidence_path = evidence_path or EVIDENCE_DIR / f"bert_{run_name}_results.json"
+    evidence_path.parent.mkdir(parents=True, exist_ok=True)
+    splits = {n: load_split(n, processed_dir, check=check_splits) for n in ("train", "val", "test")}
+    tokenizer = AutoTokenizer.from_pretrained(checkpoint_dir)
+    model = AutoModelForSequenceClassification.from_pretrained(checkpoint_dir).to(device)
+    labels = [model.config.id2label[i] for i in range(model.config.num_labels)]
+    if labels != CLASSES:
+        raise ValueError(f"Checkpoint label order {labels} differs from {CLASSES}.")
+    print(f"Device {device} · evaluating {checkpoint_dir}")
+    trunc = truncation_rate(tokenizer, splits["train"][TEXT_COL].tolist(), cfg["max_length"])
+    out: dict[str, Any] = {}
+    for name in ("val", "test"):
+        logits = predict_logits(model, tokenizer, splits[name][TEXT_COL].tolist(), cfg["max_length"],
+                                cfg["eval_batch_size"], device)
+        np.save(checkpoint_dir / f"{name}_logits.npy", logits)
+        out[name] = compute_metrics(splits[name][LABEL_COL].tolist(), [CLASSES[i] for i in logits.argmax(axis=1)], CLASSES)
+        print(f"{name.upper()} macro-F1 {out[name]['macro_f1']:.4f} · accuracy {out[name]['accuracy']:.4f}")
+    cm_path = evidence_path.with_name(f"test_confusion_matrix_bert_{run_name}.png")
+    save_confusion_matrix_plot(out["test"]["confusion_matrix"], CLASSES, f"Test — {cfg['model_name']}", cm_path)
+    result: dict[str, Any] = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "experiment_id": cfg.get("experiment_id", "EXP-040"),
+        "smoke_test": False,
+        "mode": "evaluate_checkpoint",
+        "config": cfg,
+        "procedure": (
+            "Evaluate-only: an existing checkpoint (best validation macro-F1 among the epochs that "
+            "completed) was scored on the validation split and once on the test split. No training "
+            "in this step."
+        ),
+        "run_note": note,
+        "split_sizes": {n: len(df) for n, df in splits.items()},
+        "split_fingerprints_checked": check_splits,
+        "train_truncation_rate": trunc,
+        "history": None,
+        "selected_epoch": None,
+        "validation_metrics": out["val"],
+        "test_metrics": out["test"],
+        "checkpoint_dir": str(checkpoint_dir),
+        "environment": {
+            "device": str(device),
+            "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
+            "torch": torch.__version__, "transformers": transformers.__version__,
+            "python": sys.version.split()[0], "platform": platform.platform(),
+        },
+    }
+    if BASELINE_RESULTS.exists():
+        b = json.loads(BASELINE_RESULTS.read_text(encoding="utf-8"))
+        result["baseline_reference"] = {
+            "model": "TF-IDF + LinearSVC (EXP-020/021)",
+            "val_macro_f1": b["model_selection"]["selected_val_macro_f1"],
+            "test_macro_f1": b["test_evaluation"]["metrics"]["macro_f1"],
+            "test_accuracy": b["test_evaluation"]["metrics"]["accuracy"],
+        }
+    result["seconds_total"] = round(time.perf_counter() - t_start, 1)
+    with open(evidence_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(result, f, indent=2)
+    print(f"Wrote {evidence_path}")
+    return result
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--model-name", default=DEFAULTS["model_name"])
@@ -380,11 +465,18 @@ def main() -> None:
                    help="Checkpoint and logits folder (default models/bert/<run>). On Colab, point it at Google Drive.")
     p.add_argument("--evidence-path", type=Path, default=None,
                    help="Results JSON path (default evidence/experiments/bert_<run>_results.json).")
+    p.add_argument("--evaluate-checkpoint", type=Path, default=None,
+                   help="Skip training: score this saved checkpoint on validation and once on test.")
+    p.add_argument("--run-note", default="", help="Free-text note recorded with an evaluate-only run.")
     a = p.parse_args()
     cfg = {k: getattr(a, k) for k in DEFAULTS}
     cfg["run_name"] = a.run_name
     if a.experiment_id:
         cfg["experiment_id"] = a.experiment_id
+    if a.evaluate_checkpoint:
+        evaluate_checkpoint(a.evaluate_checkpoint, cfg, evidence_path=a.evidence_path, note=a.run_note,
+                            device_name=a.device)
+        return
     train(cfg, output_dir=a.output_dir, evidence_path=a.evidence_path, limit=a.limit,
           eval_test=a.eval_test, device_name=a.device)
 

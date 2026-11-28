@@ -121,11 +121,11 @@ def trained(tiny_model_dir, tmp_path_factory):
            "max_length": 32, "learning_rate": 1e-3, "run_name": "tiny"}
     result = train(cfg, processed_dir=data, output_dir=out / "ckpt", evidence_path=out / "result.json",
                    eval_test=True, check_splits=False, device_name="cpu")
-    return result, out
+    return result, out, data
 
 
 def test_training_writes_checkpoint_logits_and_evidence(trained):
-    result, out = trained
+    result, out, _ = trained
     assert (out / "ckpt" / "config.json").exists()
     assert (out / "ckpt" / "val_logits.npy").exists() and (out / "ckpt" / "test_logits.npy").exists()
     saved = json.loads((out / "result.json").read_text(encoding="utf-8"))
@@ -141,7 +141,7 @@ def test_training_writes_checkpoint_logits_and_evidence(trained):
 def test_tiny_model_learns_the_toy_task(trained):
     # A 2-layer, 32-unit model only checks that training works: loss falls and the
     # model clearly beats chance (0.25 on four balanced classes). Seeded, so stable.
-    result, _ = trained
+    result, _, _ = trained
     history = result["history"]
     assert history[-1]["train_loss"] < history[0]["train_loss"]
     assert result["validation_metrics"]["accuracy"] >= 0.5
@@ -152,7 +152,7 @@ def test_inference_wrapper_matches_saved_logits(trained):
 
     from src.bert_model import BertTextClassifier
 
-    result, out = trained
+    result, out, _ = trained
     clf = BertTextClassifier(out / "ckpt", device="cpu", max_length=32)
     assert list(clf.classes_) == CLASSES
     texts = ["worry panic nervous", "lunch friends movie"]
@@ -161,3 +161,19 @@ def test_inference_wrapper_matches_saved_logits(trained):
     probs = clf.predict_proba(texts)
     assert np.allclose(probs.sum(axis=1), 1.0)
     assert list(clf.predict(texts)) == [CLASSES[i] for i in logits.argmax(axis=1)]
+
+
+def test_evaluate_checkpoint_reproduces_training_logits(trained, tmp_path):
+    import numpy as np
+
+    from src.bert_train import DEFAULTS, evaluate_checkpoint
+
+    result, out, data = trained
+    saved_test = np.load(out / "ckpt" / "test_logits.npy")
+    cfg = {**DEFAULTS, "model_name": "tiny", "max_length": 32, "run_name": "tiny-eval"}
+    r = evaluate_checkpoint(out / "ckpt", cfg, processed_dir=data, evidence_path=tmp_path / "eval.json",
+                            note="test", check_splits=False, device_name="cpu")
+    assert np.allclose(np.load(out / "ckpt" / "test_logits.npy"), saved_test, atol=1e-5)
+    assert r["mode"] == "evaluate_checkpoint" and r["history"] is None
+    assert r["test_metrics"]["confusion_matrix"] == result["test_metrics"]["confusion_matrix"]
+    assert (tmp_path / "eval.json").exists() and (tmp_path / "test_confusion_matrix_bert_tiny-eval.png").exists()
