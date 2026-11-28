@@ -376,13 +376,17 @@ def main() -> None:
                    help="Smoke test: about this many rows per split (output goes to evidence/scratch/).")
     p.add_argument("--eval-test", action="store_true", help="Score the test split once with the selected checkpoint.")
     p.add_argument("--device", default=None, help="cuda, mps or cpu (default: best available).")
-    p.add_argument("--output-dir", type=Path, default=None)
+    p.add_argument("--output-dir", type=Path, default=None,
+                   help="Checkpoint and logits folder (default models/bert/<run>). On Colab, point it at Google Drive.")
+    p.add_argument("--evidence-path", type=Path, default=None,
+                   help="Results JSON path (default evidence/experiments/bert_<run>_results.json).")
     a = p.parse_args()
     cfg = {k: getattr(a, k) for k in DEFAULTS}
     cfg["run_name"] = a.run_name
     if a.experiment_id:
         cfg["experiment_id"] = a.experiment_id
-    train(cfg, output_dir=a.output_dir, limit=a.limit, eval_test=a.eval_test, device_name=a.device)
+    train(cfg, output_dir=a.output_dir, evidence_path=a.evidence_path, limit=a.limit,
+          eval_test=a.eval_test, device_name=a.device)
 
 
 if __name__ == "__main__":
