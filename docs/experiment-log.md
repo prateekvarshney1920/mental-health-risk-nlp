@@ -2,7 +2,7 @@
 
 Last updated: 27 November 2026 · Phase 2 complete, Phase 5 explainability
 
-Runs recorded: EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-060, EXP-061, EXP-080, EXP-100, EXP-120.
+Runs recorded: EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-040, EXP-060, EXP-061, EXP-080, EXP-100, EXP-120.
 
 Every training or evaluation run gets one entry, written at the time the run finishes — not reconstructed later. An unrecorded run is a run that cannot go into the paper, because its configuration cannot be stated honestly.
 
@@ -283,12 +283,27 @@ Git commit:        7531b6a, dirty working tree (src/temporal.py, src/temporal_si
 
 ---
 
-### EXP-040 — BERT Fine-Tuning (reserved, not yet run)
+### EXP-040 — BERT-base Fine-Tuning (interrupted run; best checkpoint evaluated)
 
-Status:            Pipeline implemented and tested (src/bert_train.py, tests/test_bert.py); full run pending a GPU (notebooks/bert_finetune_colab.ipynb).
-Planned config:    bert-base-uncased, max length 256, 3 epochs, batch 16, AdamW lr 2e-5, weight decay 0.01, linear warm-up 10%, grad-norm clip 1.0, seed 42. Fine-tuned on train only; epoch selected on validation macro-F1; test scored once. Split content fingerprints checked before training.
-Pre-run check:     2026-11-27 local smoke test (not an experiment, not reported): prajjwal1/bert-tiny, 800-row stratified subsets of train and val, 2 epochs, Apple M1 MPS, torch 2.15.0, transformers 4.57.6. Ran end to end; test split not used. Fill in this entry from evidence/experiments/bert_bert-base-uncased_results.json after the Colab run.
-
+Date:              2026-11-28
+Experiment ID:     EXP-040
+Objective:         Fine-tune a transformer (synopsis objective 1) on the same splits as the baselines and compare it with the TF-IDF + LinearSVC baseline.
+Dataset:           data/processed/{train,val,test}.csv rebuilt on Colab by src/download_dataset.py + src/preprocess.py; content fingerprints checked by src/bert_train.py (39,148 / 4,893 / 4,893).
+Preprocessing:     Same normalisation as the baselines; bert-base-uncased WordPiece, max 256 tokens (5.4% of training texts truncated).
+Model:             bert-base-uncased + 4-way classification head.
+Configuration:     3 epochs planned, batch 16, AdamW lr 2e-5, weight decay 0.01, 10% linear warm-up, grad-norm clip 1.0, fp16 autocast, seed 42. Google Colab, Tesla T4, torch 2.14.1+cu130, transformers 4.57.6, Python 3.13. Commit 812af60 (training) and d2fd74c (evaluation) on branch phase3-bert-and-api.
+Run history:       (1) A first run (2026-11-27) completed training but its Colab runtime ended when the browser tab closed; nothing had been saved off the runtime and no result was recorded. (2) A second run (2026-11-28) saved its best checkpoint to Google Drive; the runtime ended during epoch 3. The checkpoint was last written 16:57, about 77 minutes after training started, consistent with the end of epoch 2 (~40 min per epoch). Per-epoch scores were not saved. (3) That checkpoint (best validation macro-F1 among the completed epochs) was scored with --evaluate-checkpoint: validation, then the test split once.
+Result:
+- Validation (selection split, optimistic): accuracy 0.8494, macro-F1 0.8399, weighted-F1 0.8496.
+- Test: accuracy 0.8674, macro-P 0.8603, macro-R 0.8665, macro-F1 0.8627, weighted-F1 0.8676.
+  - Anxiety F1 0.9025 (P 0.8917, R 0.9135); Depression 0.7983 (P 0.8271, R 0.7714); Normal 0.9590 (P 0.9638, R 0.9543); Suicidal 0.7911 (P 0.7584, R 0.8268).
+  - Bootstrap 95% CI (2,000 resamples): macro-F1 [0.8529, 0.8722]; accuracy [0.8573, 0.8766].
+- Against LinearSVC on the same test rows: macro-F1 +0.0773 (paired bootstrap 95% CI [+0.0644, +0.0895]); accuracy +0.0693 [+0.0574, +0.0805]. Exact McNemar: only BERT correct on 553 rows, only SVM on 214, p = 2.1e-35.
+- Depression->Suicidal errors 264 (SVM 293); Suicidal->Depression 169 (SVM 270); total errors 649 (SVM 988).
+- Calibration of BERT's softmax on test: ECE 0.0330, NLL 0.3380; temperature scaling (T = 1.306, fitted on validation logits) gives ECE 0.0134, NLL 0.3293.
+Observations:      BERT is clearly better than every baseline, and the gain is far outside test-sample noise. The largest gain is on Suicidal-labelled posts mistaken for Depression (270 -> 169), but the Depression/Suicidal boundary remains the main error. The result comes from a checkpoint that most likely completed 2 of 3 planned epochs, so it may understate a full run. Validation scores were used to pick the checkpoint and are not an unbiased estimate; the test split was used once.
+Evidence location: evidence/experiments/bert_bert-base-uncased_results.json, evidence/experiments/test_confusion_matrix_bert_bert-base-uncased.png, evidence/experiments/bert_vs_svm.json (src/compare_bert_svm.py). Logits in models/bert/bert-base-uncased/ (gitignored); checkpoint on Google Drive (not in the repository).
+Git commit:        d2fd74c, results added in the following commit
 ---
 
 ### EXP-023 — Bootstrap Confidence Intervals for the Baseline Test Metrics

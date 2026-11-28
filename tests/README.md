@@ -49,5 +49,6 @@ pytest tests/ -v
 | `test_api.py` | API: no stored text or token, 503 instead of fallback, explanation method named, crisis support without unverified numbers, sessions, input limits |
 | `test_api_client.py` | API results identical to in-process; dashboard in API mode; error and no local scoring when the API is down |
 | `test_lexicon.py`, `test_bootstrap_ci.py` | Lexicon features and evidence; bootstrap intervals and paired differences |
+| `test_bert_comparison.py` | EXP-040 results honest about the interrupted run; stored predictions reproduce both models' results; paired statistics consistent |
 | `test_analysis.py` | Error analysis and Anxiety artefact evidence |
 | `test_app.py` | Dashboard smoke tests (headless), including the LIME/SHAP panel, risk indicator and session trend |

@@ -55,7 +55,7 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 | Saved model artefact | Done | `models/baseline_linear_svc.joblib`, `models/README.md` | Tracked in Git (7 MB), SHA-256 recorded; loads without version warnings in the pinned environment and reproduces the saved test confusion matrix |
 | Lexicon baselines | Done | `src/lexicon_baseline.py`, `evidence/experiments/lexicon_baseline.json`, EXP-024 | VADER only 0.285, keywords 0.520, both 0.528 validation macro-F1 (TF-IDF SVM 0.772); validation only |
 | Random Forest | Done | `src/random_forest.py`, `evidence/experiments/random_forest_validation.json` | EXP-022. Validation only (test untouched): macro-F1 0.6133, well below LR/LinearSVC; selection unchanged |
-| BERT fine-tuning | In progress (pipeline ready, not trained) | `src/bert_train.py`, `src/bert_model.py`, `notebooks/bert_finetune_colab.ipynb`, `tests/test_bert.py` | Same splits (content fingerprints checked), epoch selected on validation macro-F1, single test evaluation. Smoke-tested locally on MPS with `prajjwal1/bert-tiny` (800 rows, validation only). Full run EXP-040 needs a GPU (Colab) |
+| BERT fine-tuning | Done (interrupted run, best checkpoint evaluated) | `src/bert_train.py`, `src/compare_bert_svm.py`, `evidence/experiments/bert_*`, EXP-040 | bert-base-uncased on Colab T4. Training stopped during epoch 3; best checkpoint (most likely epoch 2) evaluated once on test: macro-F1 0.863 [0.853, 0.872] vs SVM 0.785; McNemar p = 2e-35 |
 | RoBERTa | Future | — | Lowest priority |
 | MentalBERT | Future | — | Domain-specific benchmark |
 | Model training runs | Done | `docs/experiment-log.md` EXP-020, EXP-021, EXP-022 | Seed 42 |
@@ -122,8 +122,8 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Testing | Done (current scope) | `tests/` | 234 tests. Demo environment: 231 pass, 3 BERT training tests skip (no torch); all 9 BERT tests pass in the BERT environment (`requirements-bert.txt`). Breakdown: data loader 17, preprocess 6, baseline 22, explanation 21, analyses 8, app smoke 17, LIME/SHAP/Random Forest 26, risk layer 55, temporal 17, BERT 9, bootstrap 5, API 18, lexicon 5, API client and API-mode dashboard 8. All pass in their pinned environments |
-| Experiment log | Done | `docs/experiment-log.md` | EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-060, EXP-061, EXP-080, EXP-100, EXP-120 |
+| Testing | Done (current scope) | `tests/` | 239 tests. Demo environment: 235 pass, 3 BERT training tests skip (no torch); all 9 BERT tests pass in the BERT environment (`requirements-bert.txt`). Breakdown: data loader 17, preprocess 6, baseline 22, explanation 21, analyses 8, app smoke 17, LIME/SHAP/Random Forest 26, risk layer 55, temporal 17, BERT 9, bootstrap 5, API 18, lexicon 5, API client and API-mode dashboard 8, BERT comparison 4. All pass in their pinned environments |
+| Experiment log | Done | `docs/experiment-log.md` | EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-040, EXP-060, EXP-061, EXP-080, EXP-100, EXP-120 |
 | Research evidence collection | Partial | `evidence/data/`, `evidence/experiments/`, `evidence/errors/`, `evidence/explainability/`, `evidence/risk/`, `evidence/temporal/` | Data audit, baseline results, error analysis, artefact check, explanation evaluation, risk layer, trend simulation |
 | Demo readiness | Done | `docs/DEMO_GUIDE.md`, `docs/demo/demo_examples.json` | Five illustrative examples, including a failure case |
 

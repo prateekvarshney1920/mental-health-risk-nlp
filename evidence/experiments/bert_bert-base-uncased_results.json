@@ -1,0 +1,181 @@
+{
+  "timestamp_utc": "2026-11-28T14:33:47.163430+00:00",
+  "experiment_id": "EXP-040",
+  "smoke_test": false,
+  "mode": "evaluate_checkpoint",
+  "config": {
+    "model_name": "bert-base-uncased",
+    "max_length": 256,
+    "epochs": 3,
+    "batch_size": 16,
+    "eval_batch_size": 64,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "max_grad_norm": 1.0,
+    "seed": 42,
+    "run_name": null,
+    "experiment_id": "EXP-040"
+  },
+  "procedure": "Evaluate-only: an existing checkpoint (best validation macro-F1 among the epochs that completed) was scored on the validation split and once on the test split. No training in this step.",
+  "run_note": "Training interrupted during epoch 3 when the Colab runtime ended. Checkpoint last saved 16:57, about 77 minutes after training started, consistent with the end of epoch 2. Per-epoch history was not saved.",
+  "split_sizes": {
+    "train": 39148,
+    "val": 4893,
+    "test": 4893
+  },
+  "split_fingerprints_checked": true,
+  "train_truncation_rate": 0.05415346888729948,
+  "history": null,
+  "selected_epoch": null,
+  "validation_metrics": {
+    "accuracy": 0.8493766605354588,
+    "macro_precision": 0.8381721219614585,
+    "macro_recall": 0.8432382130084406,
+    "macro_f1": 0.8398919991068265,
+    "weighted_precision": 0.8514944302437544,
+    "weighted_recall": 0.8493766605354588,
+    "weighted_f1": 0.8496195504056385,
+    "per_class": {
+      "Anxiety": {
+        "precision": 0.8515769944341373,
+        "recall": 0.8627819548872181,
+        "f1": 0.8571428571428571,
+        "support": 532.0
+      },
+      "Depression": {
+        "precision": 0.7993943981831946,
+        "recall": 0.7405329593267882,
+        "f1": 0.7688387331634511,
+        "support": 1426.0
+      },
+      "Normal": {
+        "precision": 0.9603794642857143,
+        "recall": 0.9482093663911846,
+        "f1": 0.9542556140837261,
+        "support": 1815.0
+      },
+      "Suicidal": {
+        "precision": 0.741337630942788,
+        "recall": 0.8214285714285714,
+        "f1": 0.7793307920372723,
+        "support": 1120.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        459,
+        48,
+        20,
+        5
+      ],
+      [
+        44,
+        1056,
+        29,
+        297
+      ],
+      [
+        34,
+        41,
+        1721,
+        19
+      ],
+      [
+        2,
+        176,
+        22,
+        920
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "Anxiety",
+      "Depression",
+      "Normal",
+      "Suicidal"
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.8673615368894338,
+    "macro_precision": 0.8602585375153369,
+    "macro_recall": 0.8664945051556772,
+    "macro_f1": 0.8627264220071855,
+    "weighted_precision": 0.8691103372062884,
+    "weighted_recall": 0.8673615368894338,
+    "weighted_f1": 0.8675924855282614,
+    "per_class": {
+      "Anxiety": {
+        "precision": 0.8917431192660551,
+        "recall": 0.9135338345864662,
+        "f1": 0.9025069637883009,
+        "support": 532.0
+      },
+      "Depression": {
+        "precision": 0.8270676691729323,
+        "recall": 0.7713884992987378,
+        "f1": 0.7982583454281568,
+        "support": 1426.0
+      },
+      "Normal": {
+        "precision": 0.9638286032276016,
+        "recall": 0.9542699724517907,
+        "f1": 0.9590254706533776,
+        "support": 1815.0
+      },
+      "Suicidal": {
+        "precision": 0.7583947583947583,
+        "recall": 0.8267857142857142,
+        "f1": 0.7911149081589065,
+        "support": 1120.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        486,
+        30,
+        14,
+        2
+      ],
+      [
+        33,
+        1100,
+        29,
+        264
+      ],
+      [
+        23,
+        31,
+        1732,
+        29
+      ],
+      [
+        3,
+        169,
+        22,
+        926
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "Anxiety",
+      "Depression",
+      "Normal",
+      "Suicidal"
+    ]
+  },
+  "checkpoint_dir": "/content/drive/MyDrive/mental-health-risk-nlp/EXP-040/checkpoint",
+  "environment": {
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  },
+  "baseline_reference": {
+    "model": "TF-IDF + LinearSVC (EXP-020/021)",
+    "val_macro_f1": 0.7717474922910047,
+    "test_macro_f1": 0.7854136951861777,
+    "test_accuracy": 0.7980788882076436
+  },
+  "seconds_total": 256.2
+}

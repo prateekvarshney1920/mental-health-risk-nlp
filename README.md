@@ -4,7 +4,7 @@
 
 B.Tech Major Project · Department of Computer Science & Engineering · ABES Engineering College, Ghaziabad · Session 2026-27
 
-> **Status: Phases 2, 4 (experimental), 5 and 6 (experimental) done for the baseline.** Data pipeline, three TF-IDF baselines, a saved LinearSVC model, an experimental calibrated Low / Moderate / High risk indicator, coefficient / LIME / SHAP explanations with a faithfulness evaluation, an experimental session trend view, and a local Streamlit demo. The BERT fine-tuning pipeline is ready and tested but not yet trained (it needs a GPU; see `notebooks/bert_finetune_colab.ipynb`). The backend is not built. See [Current Implementation Status](#5-current-implementation-status).
+> **Status: Phases 2, 4 (experimental), 5 and 6 (experimental) done for the baseline.** Data pipeline, three TF-IDF baselines, a saved LinearSVC model, an experimental calibrated Low / Moderate / High risk indicator, coefficient / LIME / SHAP explanations with a faithfulness evaluation, an experimental session trend view, and a local Streamlit demo. BERT-base is fine-tuned on Colab (EXP-040): test macro-F1 0.863 against 0.785 for the TF-IDF SVM, a significant gain (McNemar p = 2e-35). The backend is not built. See [Current Implementation Status](#5-current-implementation-status).
 
 ---
 
@@ -76,9 +76,13 @@ See `docs/implementation-status.md` for the per-module status table.
 
 TF-IDF + LinearSVC, retrained on train+val, evaluated once on the 4,893-row held-out test split: accuracy 79.81%, macro-F1 78.54%, weighted-F1 79.62% (`evidence/experiments/baseline_results.json`, run EXP-021 in `docs/experiment-log.md`). LinearSVC was selected over Logistic Regression by a validation macro-F1 margin of only 0.0006; Random Forest, added later, reached only 0.6133 validation macro-F1 (EXP-022). The four labels (Anxiety, Depression, Normal, Suicidal) are dataset categories, not clinical diagnoses or risk levels.
 
+### Verified transformer result
+
+BERT-base (bert-base-uncased, max 256 tokens), fine-tuned on Google Colab on the same fingerprinted splits and evaluated once on the same test split: accuracy 86.74%, macro-F1 86.27% (95% bootstrap interval 85.29–87.22%), weighted-F1 86.76% (`evidence/experiments/bert_bert-base-uncased_results.json`, EXP-040). Against the SVM on the same rows: +7.7 macro-F1 points (paired interval +6.4 to +9.0; exact McNemar p = 2×10⁻³⁵), with Suicidal posts mistaken for Depression falling from 270 to 169 (`evidence/experiments/bert_vs_svm.json`). The training run stopped during its third epoch when the Colab runtime ended; the best checkpoint saved so far (most likely epoch 2) is the one evaluated, so a complete run may score slightly differently.
+
 ### Not yet implemented
 
-BERT training run (pipeline ready, EXP-040 pending a GPU) · temporal analysis on real per-person data · production deployment of the API · verified helpline resources
+a complete 3-epoch BERT run (EXP-040 stopped during epoch 3) · BERT in the dashboard, risk layer and explanations · temporal analysis on real per-person data · production deployment of the API · verified helpline resources
 
 ### Explicitly future work
 
@@ -156,7 +160,7 @@ mental-health-risk-nlp/
 | 0 | Project foundation: repository, structure, documentation | Done |
 | 1 | Dataset acquisition, documentation, preprocessing, EDA, splits | Done (EDA partial) |
 | 2 | TF-IDF baselines: Logistic Regression, SVM, Random Forest | Done |
-| 3 | BERT fine-tuning | Pipeline ready and tested; full run (EXP-040) pending a GPU |
+| 3 | BERT fine-tuning | Done (EXP-040; interrupted run, best checkpoint evaluated) |
 | 4 | Risk score and banding | Done, experimental (calibration, bands, borderline, abstention, crisis rule); helpline resources pending verification |
 | 5 | Explainability: SHAP and LIME | Done for the baseline (coefficient, LIME, SHAP, evaluated in EXP-080); transformer explanations follow Phase 3 |
 | 6 | Temporal analysis | Done, experimental (in-session trend; tuned on synthetic sessions; no persistence) |

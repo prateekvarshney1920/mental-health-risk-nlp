@@ -44,7 +44,8 @@ src/
 | `download_dataset.py`, `data_loader.py` | Acquisition, validation, leakage pre-check | Phase 1 |
 | `preprocess.py` | Cleaning, deduplication, stratified split | Phase 1 (EXP-001) |
 | `baseline.py` | TF-IDF + LR / LinearSVC, selection, single test evaluation | Phase 2 (EXP-020, EXP-021) |
-| `bert_train.py` | BERT fine-tuning: same splits (fingerprint-checked), validation-selected epoch, single test evaluation | Phase 3 (EXP-040, pending GPU) |
+| `bert_train.py` | BERT fine-tuning and `--evaluate-checkpoint`: same splits (fingerprint-checked), validation-selected checkpoint, single test evaluation | Phase 3 (EXP-040) |
+| `compare_bert_svm.py` | BERT vs SVM on test: McNemar, paired bootstrap, intervals, temperature calibration | EXP-040 |
 | `bert_model.py` | Inference wrapper (`decision_function`, `predict`) for a fine-tuned checkpoint | Phase 3 |
 | `lexicon_baseline.py` | VADER and keyword-lexicon baselines, validation only | Phase 2 (EXP-024) |
 | `bootstrap_ci.py` | Bootstrap confidence intervals; paired bootstrap for model comparison | EXP-023 |
