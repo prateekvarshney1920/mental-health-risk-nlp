@@ -6,7 +6,8 @@
 # Packages are added when the phase that needs them begins, not in advance.
 #
 # NOT included yet, deliberately:
-#   torch, transformers        -> requirements-bert.txt (Phase 3, separate env)
+#   torch, transformers        -> optional extra, requirements-bert-extra.txt (serving the
+#                                 trained BERT here) or requirements-bert.txt (training)
 #   (streamlit pulls in its own web stack; it is a local demo UI, not the backend)
 #
 # Reason: torch alone is a ~2 GB install and pins CUDA/CPU build choices that
@@ -61,7 +62,8 @@ jupyterlab~=4.2.0
 ipykernel~=6.29.0
 
 # ---- Dataset acquisition (Phase 1A) ----
-huggingface-hub~=0.25.0  # hf_hub_download for the primary dataset; chosen over the
+huggingface-hub>=0.25,<1.0  # hf_hub_download for the primary dataset (0.25.x and 0.36.x
+                         # both verified; the optional BERT extra needs >= 0.34); chosen over the
                          # full `datasets` package because we need three CSV files,
                          # not a loading script, and this avoids pulling pyarrow
                          # and the Arrow stack for Phase 1

@@ -1,0 +1,15 @@
+# Optional extra: serve the fine-tuned BERT (EXP-040) in the API and dashboard.
+#
+# Installs into the SAME environment as requirements.txt, on top of it:
+#
+#   pip install -r requirements.txt -r requirements-bert-extra.txt
+#
+# (or `scripts/setup.sh --with-bert`). Without it everything still works on the
+# TF-IDF + LinearSVC model; BERT is simply not offered. The checkpoint itself
+# (~440 MB) is not in Git: see models/README.md, "Optional BERT checkpoint".
+#
+# Training BERT uses requirements-bert.txt in its own environment (or Colab).
+# Versions below are the ones verified locally (macOS arm64, MPS) on 2026-11-30.
+
+torch==2.15.0
+transformers==4.57.6

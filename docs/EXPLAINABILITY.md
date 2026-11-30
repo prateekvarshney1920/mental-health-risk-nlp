@@ -71,6 +71,7 @@ Agreement with SHAP falls with text length (coefficient vs SHAP top-5 Jaccard: 0
 - One model, one dataset, one seed per method. LIME and SHAP outputs vary with the random seed and evaluation budget.
 - Agreement is measured at word level. The coefficient view also scores two-word phrases; they are split equally between their words for comparison.
 - No human evaluation of whether explanations are understandable or useful.
+- **BERT.** The same LIME and SHAP functions explain the optional BERT model (`src/bert_service.py`), on its raw logits, with smaller budgets (500 LIME samples, at most 1,000 SHAP evaluations; about 2 to 20 s per text on an Apple-silicon GPU). There is no exact decomposition to compare them with, and the deletion-faithfulness evaluation above has not been repeated on BERT. For BERT, SHAP's reference is a text of "..." placeholders rather than an intercept.
 
 ## 6. Reproducing
 

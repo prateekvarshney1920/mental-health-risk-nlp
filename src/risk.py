@@ -107,10 +107,17 @@ SUPPORT_MESSAGE = (
     "someone you trust, a qualified mental health professional, or your local emergency "
     "services. You do not have to deal with this alone."
 )
-# Helpline numbers are deliberately not shipped: README §10 requires crisis resources to
-# be verified against official sources before display. Add verified entries here as
-# (name, contact, source URL, date verified).
-VERIFIED_RESOURCES: list[tuple[str, str, str, str]] = []
+# README §10: crisis resources are shown only after verification against an official
+# source. Each entry is (name, contact, source URL, date verified). Re-check the source
+# before every demo, and have the project guide confirm the list; numbers change.
+# Tele-MANAS: National Tele Mental Health Programme of India (Ministry of Health and
+# Family Welfare). Both numbers read from the official site's home page on 2026-11-30.
+VERIFIED_RESOURCES: list[tuple[str, str, str, str]] = [
+    ("Tele-MANAS (National Tele Mental Health Programme, Govt. of India)",
+     "Toll-free 14416 or 1-800-891-4416",
+     "https://telemanas.mohfw.gov.in/home",
+     "2026-11-30"),
+]
 
 
 # ---------------------------------------------------------------------------
@@ -300,20 +307,16 @@ class RiskAssessment:
         return d
 
 
-def assess_risk(model: Pipeline, calibrator: LogisticRegression, text: str) -> RiskAssessment:
-    _check_pipeline(model)
-    model_input = normalize_text(text)
-    if not model_input:
-        raise ValueError("Input text is empty.")
-    x = model.named_steps["tfidf"].transform([model_input])
-    scores = model.named_steps["clf"].decision_function(x)
-    probs = calibrator.predict_proba(scores)[0]
-    p = {c: float(v) for c, v in zip(calibrator.classes_, probs)}
+def assess_from_probabilities(probabilities: dict[str, float], model_input: str,
+                              no_vocabulary: bool = False) -> RiskAssessment:
+    """Band, confidence, abstention and crisis rule for one text's calibrated
+    probabilities. Shared by every model, so the rules cannot drift between them."""
+    p = {c: float(probabilities[c]) for c in CLASSES}
     score = min(max(risk_score(p), 0.0), 1.0)
     score_band = band_for_score(score)
     conf = band_confidence(p, score_band)
     reason = None
-    if x.nnz == 0:
+    if no_vocabulary:
         reason = "None of the words are in the model vocabulary."
     elif conf < CONFIDENCE_FLOOR:
         reason = (
@@ -333,6 +336,33 @@ def assess_risk(model: Pipeline, calibrator: LogisticRegression, text: str) -> R
         abstain_reason=reason,
         crisis_matches=crisis_matches(model_input),
     )
+
+
+def assess_risk(model: Pipeline, calibrator: LogisticRegression, text: str) -> RiskAssessment:
+    """Risk assessment with the TF-IDF + LinearSVC model and its calibrator."""
+    _check_pipeline(model)
+    model_input = normalize_text(text)
+    if not model_input:
+        raise ValueError("Input text is empty.")
+    x = model.named_steps["tfidf"].transform([model_input])
+    scores = model.named_steps["clf"].decision_function(x)
+    probs = calibrator.predict_proba(scores)[0]
+    p = {c: float(v) for c, v in zip(calibrator.classes_, probs)}
+    return assess_from_probabilities(p, model_input, no_vocabulary=x.nnz == 0)
+
+
+def assess_risk_logits(model: Any, calibrator: Any, text: str) -> RiskAssessment:
+    """Risk assessment for a model that exposes ``classes_`` and ``decision_function``
+    (the BERT wrapper) with a calibrator mapping its scores to probabilities
+    (src/bert_service.TemperatureCalibrator). A subword model has no out-of-vocabulary
+    case, so only the confidence floor can make it abstain."""
+    model_input = normalize_text(text)
+    if not model_input:
+        raise ValueError("Input text is empty.")
+    if [str(c) for c in model.classes_] != CLASSES:
+        raise ValueError(f"Model classes {list(model.classes_)} differ from {CLASSES}.")
+    probs = calibrator.predict_proba(model.decision_function([model_input]))[0]
+    return assess_from_probabilities(dict(zip(CLASSES, map(float, probs))), model_input)
 
 
 # ---------------------------------------------------------------------------

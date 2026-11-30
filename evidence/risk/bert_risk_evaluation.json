@@ -1,0 +1,118 @@
+{
+  "timestamp_utc": "2026-11-30T18:22:07.876995+00:00",
+  "experiment_id": "EXP-062",
+  "status": "EXPERIMENTAL risk layer on BERT; all design values fixed in EXP-060; not clinically validated.",
+  "data": "data/processed/test.csv via the saved EXP-040 test logits (single evaluation)",
+  "n": 4893,
+  "calibration_method": "softmax(logits / T), T = 1.3060 fitted on validation logits",
+  "design": {
+    "risk_weights": {
+      "Normal": 0.0,
+      "Anxiety": 0.5,
+      "Depression": 0.5,
+      "Suicidal": 1.0
+    },
+    "thresholds": [
+      0.25,
+      0.75
+    ],
+    "borderline_margin": 0.05,
+    "confidence_floor": 0.5
+  },
+  "calibration": {
+    "nll": 0.3293263798484619,
+    "brier": 0.18882732528951324,
+    "ece_top_label": 0.013408949673832486,
+    "accuracy": 0.8673615368894338,
+    "mean_confidence": 0.8653121410698422
+  },
+  "bands": {
+    "n": 4893,
+    "band_distribution": {
+      "Low": 1761,
+      "Moderate": 1948,
+      "High": 1184
+    },
+    "true_label_by_band": {
+      "Anxiety": {
+        "Low": 8,
+        "Moderate": 522,
+        "High": 2
+      },
+      "Depression": {
+        "Low": 20,
+        "Moderate": 1153,
+        "High": 253
+      },
+      "Normal": {
+        "Low": 1718,
+        "Moderate": 82,
+        "High": 15
+      },
+      "Suicidal": {
+        "Low": 15,
+        "Moderate": 191,
+        "High": 914
+      }
+    },
+    "band_agreement": 0.8802370733701206,
+    "band_macro_f1": 0.8706359265158518,
+    "suicidal_banded_high": 0.8160714285714286,
+    "suicidal_banded_low": 0.013392857142857142,
+    "normal_banded_high": 0.008264462809917356,
+    "borderline_rate": 0.06642141835274883,
+    "band_agreement_borderline": 0.5538461538461539,
+    "band_agreement_not_borderline": 0.9034588441330998,
+    "confidence_floor": 0.5,
+    "abstention_rate": 0.014919272430002017,
+    "band_agreement_non_abstained": 0.8894190871369294,
+    "band_agreement_abstained": 0.273972602739726,
+    "mean_score_by_true_label": {
+      "Anxiety": 0.4782378208056629,
+      "Depression": 0.5941500718823924,
+      "Normal": 0.046740404461529016,
+      "Suicidal": 0.8354403002667203
+    }
+  },
+  "crisis_rule": {
+    "suicidal_not_banded_high": 206,
+    "suicidal_not_banded_high_caught_by_rule": 45,
+    "support_shown_rate_by_true_label": {
+      "Anxiety": 0.020676691729323307,
+      "Depression": 0.28541374474053294,
+      "Normal": 0.008815426997245178,
+      "Suicidal": 0.85625
+    }
+  },
+  "svm_exp061_for_comparison": {
+    "calibration": {
+      "nll": 0.4836290055309574,
+      "brier": 0.27306337039118045,
+      "ece_top_label": 0.009820108036989336,
+      "accuracy": 0.8031882280809319,
+      "mean_confidence": 0.7969108102880454
+    },
+    "bands": {
+      "band_agreement": 0.8152462701818926,
+      "band_macro_f1": 0.7981919690762235,
+      "suicidal_banded_high": 0.6357142857142857,
+      "suicidal_banded_low": 0.024107142857142858,
+      "normal_banded_high": 0.006060606060606061,
+      "borderline_rate": 0.11158798283261803,
+      "abstention_rate": 0.057633353770692786,
+      "band_agreement_non_abstained": 0.8458035133376708
+    },
+    "crisis_rule": {
+      "suicidal_not_banded_high": 408,
+      "suicidal_not_banded_high_caught_by_rule": 130,
+      "support_shown_rate_by_true_label": {
+        "Anxiety": 0.022556390977443608,
+        "Depression": 0.2805049088359046,
+        "Normal": 0.006611570247933884,
+        "Suicidal": 0.7517857142857143
+      }
+    }
+  },
+  "python_version": "3.12.6",
+  "platform": "macOS-26.3.1-arm64-arm-64bit"
+}

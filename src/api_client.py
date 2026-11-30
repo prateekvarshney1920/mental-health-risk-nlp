@@ -17,7 +17,7 @@ from src.risk import RiskAssessment
 from src.temporal import TrendPoint
 from src.xai import MethodExplanation, WordWeight
 
-TIMEOUT_S = 30.0
+TIMEOUT_S = 120.0  # LIME/SHAP on BERT re-score the text hundreds of times
 # Tests set this to a fastapi TestClient so the dashboard can be exercised without a server.
 _OVERRIDE_HTTP: httpx.Client | None = None
 
@@ -55,9 +55,19 @@ def method_from_dict(d: dict[str, Any]) -> MethodExplanation:
     )
 
 
+def bert_prediction_from_dict(d: dict[str, Any], text: str) -> PredictionExplanation:
+    """A /v1/analyze answer for model 'bert' in the same shape as src.bert_service.bert_prediction."""
+    from src.preprocess import normalize_text
+
+    scores = {str(k): float(v) for k, v in d["decision_scores"].items()}
+    return PredictionExplanation(text, normalize_text(text), d["category"], list(scores), scores, -1, {},
+                                 "Fine-tuned BERT logits; explained with LIME and SHAP only.")
+
+
 class ApiClient:
-    def __init__(self, base_url: str, http: httpx.Client | None = None):
+    def __init__(self, base_url: str, http: httpx.Client | None = None, model: str = "svm"):
         self.base_url = base_url.rstrip("/")
+        self.model = model
         self.http = http or _OVERRIDE_HTTP or httpx.Client(base_url=self.base_url, timeout=TIMEOUT_S)
 
     def _call(self, method: str, path: str, token: str | None = None, **kw) -> Any:
@@ -79,20 +89,24 @@ class ApiClient:
         return self._call("GET", "/v1/health")
 
     def explain_prediction(self, text: str, top_n: int = 10) -> PredictionExplanation:
+        if self.model == "bert":
+            d = self._call("POST", "/v1/analyze", json={"text": text, "model": "bert", "explain": "none"})
+            return bert_prediction_from_dict(d, text)
         return prediction_from_dict(self._call("POST", "/v1/explain", json={"text": text, "method": "coefficient", "top_n": top_n}))
 
     def assess_risk(self, text: str) -> RiskAssessment:
-        return risk_from_dict(self._call("POST", "/v1/risk", json={"text": text}))
+        return risk_from_dict(self._call("POST", "/v1/risk", json={"text": text, "model": self.model}))
 
     def method(self, name: str, text: str, label: str) -> MethodExplanation:
-        return method_from_dict(self._call("POST", "/v1/explain", json={"text": text, "method": name, "label": label, "top_n": 100}))
+        return method_from_dict(self._call("POST", "/v1/explain", json={"text": text, "method": name, "label": label,
+                                                                       "top_n": 100, "model": self.model}))
 
     # ---- sessions ------------------------------------------------------------
     def new_session(self) -> str:
         return self._call("POST", "/v1/sessions")["session_token"]
 
     def add_entry(self, token: str, text: str) -> None:
-        self._call("POST", "/v1/sessions/entries", token=token, json={"text": text, "explain": "none"})
+        self._call("POST", "/v1/sessions/entries", token=token, json={"text": text, "explain": "none", "model": self.model})
 
     def trend(self, token: str) -> tuple[list[TrendPoint], list[bool], str]:
         d = self._call("GET", "/v1/sessions/trend", token=token)

@@ -2,7 +2,7 @@
 
 Last updated: 27 November 2026 · Phase 2 complete, Phase 5 explainability
 
-Runs recorded: EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-040, EXP-060, EXP-061, EXP-080, EXP-100, EXP-120.
+Runs recorded: EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-040, EXP-060, EXP-061, EXP-062, EXP-080, EXP-100, EXP-120.
 
 Every training or evaluation run gets one entry, written at the time the run finishes — not reconstructed later. An unrecorded run is a run that cannot go into the paper, because its configuration cannot be stated honestly.
 
@@ -259,6 +259,27 @@ Result:
 Observations:      Test results match the out-of-fold estimates closely, so the calibration transfers to the saved model. Band disagreement is dominated by the Depression <-> Suicidal confusion already seen in EXP-120. About a third of Suicidal-labelled texts are not banded High; this, and the unvalidated design values, are why the layer stays labelled experimental.
 Evidence location: evidence/risk/risk_evaluation.json, evidence/risk/reliability_diagram.png, evidence/risk/risk_score_by_label.png, docs/RISK_LAYER.md
 Git commit:        7531b6a, dirty working tree (src/risk_evaluation.py added in the same session; to be committed with this entry)
+
+---
+
+### EXP-062 — Risk Layer on BERT, Test Evaluation (Experimental)
+
+Date:              2026-11-30
+Experiment ID:     EXP-062
+Objective:         Single held-out evaluation of the unchanged risk layer when its probabilities come from the fine-tuned BERT (EXP-040) instead of the calibrated SVM, so that serving BERT in the API and dashboard rests on measured numbers.
+Dataset:           data/processed/test.csv (4,893 rows) through the saved EXP-040 test logits; their argmax is checked against the predictions recorded in bert_vs_svm.json. First use of the test split for the risk layer on BERT.
+Preprocessing:     As EXP-040.
+Model:             EXP-040 checkpoint; probabilities softmax(logits / T), T = 1.306 fitted on validation logits (src/compare_bert_svm.py).
+Configuration:     Every risk-layer value as fixed in EXP-060 (weights, thresholds 0.25/0.75, borderline 0.05, confidence floor 0.5, crisis patterns). Nothing tuned. src/bert_risk_evaluation.py. Python 3.12.6, macOS arm64.
+Result:
+- Bands: Low 1,761 · Moderate 1,948 · High 1,184. Agreement with the label-implied band 88.02% (SVM 81.52%); band macro-F1 0.871 (SVM 0.798).
+- Suicidal banded High 81.6% (SVM 63.6%), banded Low 1.3% (SVM 2.4%). Normal banded High 0.8% (SVM 0.6%).
+- Borderline 6.6% (SVM 11.2%); agreement 55.4% inside vs 90.3% outside. Abstention 1.5% (SVM 5.8%); agreement 88.9% when banded.
+- 206 Suicidal texts are not banded High (SVM 408); the crisis rule catches 45 of them. Support information is shown for 85.6% of Suicidal texts (SVM 75.2%) and 0.9% of Normal texts (SVM 0.7%).
+- Calibration on test: ECE 0.0134, NLL 0.3293 (as EXP-040).
+Observations:      With the same design values, BERT's probabilities make the bands agree more with the labels, halve the Suicidal texts that miss the High band, and leave false alarms on Normal texts about where they were. The layer remains experimental: the weights and thresholds are design assumptions, not clinical cut-offs, and the labels are forum categories.
+Evidence location: evidence/risk/bert_risk_evaluation.json
+Git commit:        633add7, dirty working tree (src/bert_risk_evaluation.py added in the same session; to be committed with this entry)
 
 ---
 

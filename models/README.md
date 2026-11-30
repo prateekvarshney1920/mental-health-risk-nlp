@@ -58,3 +58,34 @@ probabilities, plus the base model's file name and class order.
 | SHA-256 | `93dc3a9766ec182503dbce8be3b5ebb738c29122c5b21935faf8725eeda0caf1` |
 
 Not clinically validated. Refitting reproduces it under the pinned environment.
+
+## Optional BERT checkpoint (EXP-040)
+
+Fine-tuned `bert-base-uncased`, needed only to serve BERT in the API and dashboard
+(`src/bert_service.py`). **Not tracked in Git** (about 440 MB; `models/*` is ignored).
+Without it, BERT is simply not offered and everything else works.
+
+| Field | Value |
+|---|---|
+| Produced by | `src/bert_train.py` on Google Colab (T4), EXP-040; best checkpoint of a run that stopped during epoch 3 |
+| Location | `models/bert/bert-base-uncased/checkpoint/` |
+| Files | `config.json`, `model.safetensors`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`, `vocab.txt` (plus `val_logits.npy`, `test_logits.npy`) |
+| Class order (`id2label`) | Anxiety, Depression, Normal, Suicidal (checked on load) |
+| `model.safetensors` size | 437,964,800 bytes |
+| `model.safetensors` SHA-256 | `2a05f3d712aafe906abf99256e6f90cd6c6b8f40ef85a7d0ab16924e77b4c5a9` |
+| Risk calibration | softmax(logits / T), T = 1.306, read from `evidence/experiments/bert_vs_svm.json` |
+| Local check | Loaded on macOS (MPS), the first 256 test texts give the same predicted class as the Colab logits (max logit difference 0.03) |
+
+### Getting it
+
+The team's copy is in the project Google Drive folder `mental-health-risk-nlp/EXP-040/checkpoint`.
+Download the `checkpoint` folder (Drive zips it), then extract it so the files land in
+`models/bert/bert-base-uncased/checkpoint/`. Or re-create it with
+`notebooks/bert_finetune_colab.ipynb` (a new run will differ slightly).
+
+Verify:
+
+```bash
+shasum -a 256 models/bert/bert-base-uncased/checkpoint/model.safetensors
+python -m pytest tests/test_bert_serving.py -q     # includes a check against the saved test logits
+```

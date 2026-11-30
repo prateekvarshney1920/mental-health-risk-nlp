@@ -67,6 +67,9 @@ This section is the authoritative statement of what exists. It is deliberately c
 - Experimental session trend: EWMA smoothing and rise/fall detection over a dashboard session's entries, settings chosen by simulation (`src/temporal.py`, `docs/TEMPORAL_ANALYSIS.md`, EXP-100). Tuned on synthetic sessions; no real per-person data
 - LIME and SHAP explanations (`src/xai.py`) and their evaluation against the exact decomposition: deletion faithfulness, agreement, additivity (`src/xai_evaluation.py`, `docs/EXPLAINABILITY.md`, EXP-080)
 - Local Streamlit demo dashboard (`app/streamlit_app.py`, `docs/DEMO_GUIDE.md`)
+- Fine-tuned BERT served as an **optional** second model in the API and dashboard: temperature-calibrated risk layer (EXP-062), LIME and SHAP explanations, chosen per request (`src/bert_service.py`). Everything still runs without it
+- Verified support resource: Tele-MANAS (Govt. of India), checked on the official site with source and date (`VERIFIED_RESOURCES` in `src/risk.py`)
+- One-command setup (`scripts/setup.sh`, `Makefile`)
 - Depression ↔ Suicidal error analysis (`docs/ERROR_ANALYSIS.md`) and Anxiety translation-artefact check (`docs/ANXIETY_ARTIFACT_INVESTIGATION.md`)
 - Automated tests (`tests/`)
 
@@ -80,9 +83,11 @@ TF-IDF + LinearSVC, retrained on train+val, evaluated once on the 4,893-row held
 
 BERT-base (bert-base-uncased, max 256 tokens), fine-tuned on Google Colab on the same fingerprinted splits and evaluated once on the same test split: accuracy 86.74%, macro-F1 86.27% (95% bootstrap interval 85.29–87.22%), weighted-F1 86.76% (`evidence/experiments/bert_bert-base-uncased_results.json`, EXP-040). Against the SVM on the same rows: +7.7 macro-F1 points (paired interval +6.4 to +9.0; exact McNemar p = 2×10⁻³⁵), with Suicidal posts mistaken for Depression falling from 270 to 169 (`evidence/experiments/bert_vs_svm.json`). The training run stopped during its third epoch when the Colab runtime ended; the best checkpoint saved so far (most likely epoch 2) is the one evaluated, so a complete run may score slightly differently.
 
+With the same risk-layer settings, BERT's temperature-scaled probabilities agree with the label-implied band on 88.0% of test texts (SVM 81.5%) and band 81.6% of Suicidal-labelled texts High (SVM 63.6%); see EXP-062 (`evidence/risk/bert_risk_evaluation.json`).
+
 ### Not yet implemented
 
-a complete 3-epoch BERT run (EXP-040 stopped during epoch 3) · BERT in the dashboard, risk layer and explanations · temporal analysis on real per-person data · production deployment of the API · verified helpline resources
+a complete 3-epoch BERT run (EXP-040 stopped during epoch 3) · faithfulness evaluation of LIME/SHAP on BERT (EXP-080 covers the SVM only) · temporal analysis on real per-person data · production deployment of the API (authentication, rate limits) · review of the helpline list by the project guide before each demo
 
 ### Explicitly future work
 
@@ -119,7 +124,9 @@ mental-health-risk-nlp/
 ├── README.md
 ├── requirements.txt              Pinned dependencies (scikit-learn 1.9.1, NumPy 2.x)
 ├── requirements.lock.txt         Exact verified environment
-├── requirements-bert.txt         Separate environment for BERT (torch, transformers)
+├── requirements-bert.txt         Separate environment for training BERT (torch, transformers)
+├── requirements-bert-extra.txt   Optional extra: serve the trained BERT in this environment
+├── scripts/setup.sh, Makefile    One-command setup and run shortcuts
 ├── notebooks/                    bert_finetune_colab.ipynb
 ├── app/streamlit_app.py          Local demo dashboard
 ├── docs/
@@ -138,6 +145,11 @@ mental-health-risk-nlp/
 │   ├── baseline.py               TF-IDF baselines, selection, test evaluation
 │   ├── bert_train.py             BERT fine-tuning (Phase 3; GPU)
 │   ├── bert_model.py             Inference wrapper for a fine-tuned checkpoint
+│   ├── bert_service.py           Optional BERT for the API/dashboard: availability, lazy load, temperature
+│   ├── bert_risk_evaluation.py   Risk layer on BERT, test evaluation (EXP-062)
+│   ├── compare_bert_svm.py       BERT vs SVM: McNemar, paired bootstrap, temperature (EXP-040)
+│   ├── api.py, api_client.py     Backend API and the dashboard's client for it
+│   ├── session_store.py          Score-only session storage under hashed tokens
 │   ├── random_forest.py          Random Forest baseline (validation only)
 │   ├── explain.py                Per-prediction coefficient explanations
 │   ├── risk.py                   Experimental risk layer and calibrator fit (EXP-060)
@@ -213,7 +225,15 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies and verify.
+**Quick start (macOS / Linux):** one command creates the environment, installs everything and runs the tests.
+
+```bash
+scripts/setup.sh                       # add --with-bert for the optional BERT extra, --venv PATH to place the env elsewhere
+```
+
+Add `--accept-license` only if you accept the dataset's licence terms (`docs/DATASET_SELECTION.md` §15); it then downloads the data and rebuilds the fingerprinted splits. Without the data, data-dependent tests skip and the app still runs from the committed model and evidence. Afterwards `make app`, `make api`, `make app-api` and `make test` start each part (`VENV=...` if the env is not `.venv`).
+
+Or step by step: install dependencies and verify.
 
 ```bash
 pip install --upgrade pip
@@ -233,6 +253,16 @@ pip install -r requirements-bert.txt
 python src/bert_train.py --model-name prajjwal1/bert-tiny --limit 400 --epochs 1   # smoke test
 python -m pytest tests/test_bert.py -q
 ```
+
+### Optional: serve BERT in the API and dashboard
+
+BERT is an optional extra. Without it, everything runs on the TF-IDF + LinearSVC model and BERT is simply not offered. To enable it:
+
+```bash
+pip install -r requirements.txt -r requirements-bert-extra.txt    # same environment; or scripts/setup.sh --with-bert
+```
+
+Then put the EXP-040 checkpoint (about 440 MB, not in Git) in `models/bert/bert-base-uncased/checkpoint/`: see `models/README.md`, "Optional BERT checkpoint". The dashboard then shows a **Model** selector, and API requests accept `"model": "bert"`. BERT loads on first use (about 10 s) and runs on an Apple-silicon GPU, CUDA or CPU. It has no exact coefficient explanation, so only LIME and SHAP explain it.
 
 ### Run the backend API
 

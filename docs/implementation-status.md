@@ -55,6 +55,7 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 | Saved model artefact | Done | `models/baseline_linear_svc.joblib`, `models/README.md` | Tracked in Git (7 MB), SHA-256 recorded; loads without version warnings in the pinned environment and reproduces the saved test confusion matrix |
 | Lexicon baselines | Done | `src/lexicon_baseline.py`, `evidence/experiments/lexicon_baseline.json`, EXP-024 | VADER only 0.285, keywords 0.520, both 0.528 validation macro-F1 (TF-IDF SVM 0.772); validation only |
 | Random Forest | Done | `src/random_forest.py`, `evidence/experiments/random_forest_validation.json` | EXP-022. Validation only (test untouched): macro-F1 0.6133, well below LR/LinearSVC; selection unchanged |
+| BERT serving (optional extra) | Done (local) | `src/bert_service.py`, `requirements-bert-extra.txt`, `tests/test_bert_serving.py` | Offered in the API (`"model": "bert"`) and dashboard (Model selector) only when torch, transformers and the checkpoint are present; otherwise 503 with the reason, never a fallback. Explained with LIME and SHAP (no exact decomposition). Checkpoint reproduces the Colab logits locally |
 | BERT fine-tuning | Done (interrupted run, best checkpoint evaluated) | `src/bert_train.py`, `src/compare_bert_svm.py`, `evidence/experiments/bert_*`, EXP-040 | bert-base-uncased on Colab T4. Training stopped during epoch 3; best checkpoint (most likely epoch 2) evaluated once on test: macro-F1 0.863 [0.853, 0.872] vs SVM 0.785; McNemar p = 2e-35 |
 | RoBERTa | Future | — | Lowest priority |
 | MentalBERT | Future | — | Domain-specific benchmark |
@@ -84,7 +85,8 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 | Confidence | Done | `src/risk.py`, EXP-060 | Calibrator on out-of-fold scores; test ECE 0.176 → 0.010. Band confidence = probability of the band's categories |
 | Borderline handling | Done (experimental) | `src/risk.py` | ±0.05 around each threshold; 11.2% of test texts, agreement 54.6% inside vs 84.9% outside |
 | Abstention | Done (experimental) | `src/risk.py` | No band below 50% band confidence or with no known vocabulary; 5.8% of test texts; agreement 84.6% when banded |
-| Crisis / resource rule | Partial | `src/risk.py` `CRISIS_PATTERNS`, EXP-061 | Independent pattern rule, OR-gated; catches 130 of 408 Suicidal texts not banded High. Shows a general support message; **no helpline numbers until verified** (`VERIFIED_RESOURCES` is empty) |
+| Crisis / resource rule | Done (experimental) | `src/risk.py` `CRISIS_PATTERNS`, `VERIFIED_RESOURCES`, EXP-061 | Independent pattern rule, OR-gated; catches 130 of 408 Suicidal texts not banded High. Support message plus Tele-MANAS (14416 / 1-800-891-4416), verified on telemanas.mohfw.gov.in on 2026-11-30. Project guide to confirm before demos |
+| BERT in the risk layer | Done (experimental) | `src/bert_service.py`, `src/bert_risk_evaluation.py`, EXP-062 | softmax(logits / 1.306); same design values. Band agreement 88.0% (SVM 81.5%); Suicidal banded High 81.6% (SVM 63.6%) |
 
 ## Explainability
 
@@ -122,9 +124,10 @@ A module is `Done` only when evidence exists in the repository. A plan, a slide 
 
 | Module | Status | Evidence | Notes |
 |---|---|---|---|
-| Testing | Done (current scope) | `tests/` | 239 tests. Demo environment: 235 pass, 3 BERT training tests skip (no torch); all 9 BERT tests pass in the BERT environment (`requirements-bert.txt`). Breakdown: data loader 17, preprocess 6, baseline 22, explanation 21, analyses 8, app smoke 17, LIME/SHAP/Random Forest 26, risk layer 55, temporal 17, BERT 9, bootstrap 5, API 18, lexicon 5, API client and API-mode dashboard 8, BERT comparison 4. All pass in their pinned environments |
-| Experiment log | Done | `docs/experiment-log.md` | EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-040, EXP-060, EXP-061, EXP-080, EXP-100, EXP-120 |
+| Testing | Done (current scope) | `tests/` | 257 tests, all passing with the BERT extra installed (2026-11-30). A fresh environment from `scripts/setup.sh` without the extra: 252 pass, 5 skip (BERT tests that need torch or the checkpoint). New: BERT serving 18 (stand-in model; one real-checkpoint check). Run with `make test` |
+| Experiment log | Done | `docs/experiment-log.md` | EXP-001, EXP-002, EXP-020, EXP-021, EXP-022, EXP-023, EXP-024, EXP-040, EXP-060, EXP-061, EXP-062, EXP-080, EXP-100, EXP-120 |
 | Research evidence collection | Partial | `evidence/data/`, `evidence/experiments/`, `evidence/errors/`, `evidence/explainability/`, `evidence/risk/`, `evidence/temporal/` | Data audit, baseline results, error analysis, artefact check, explanation evaluation, risk layer, trend simulation |
+| Setup | Done | `scripts/setup.sh`, `Makefile`, `requirements-bert-extra.txt` (+ `.lock.txt`) | One command builds the environment and runs the tests; dataset download only with explicit `--accept-license`; BERT only with `--with-bert` |
 | Demo readiness | Done | `docs/DEMO_GUIDE.md`, `docs/demo/demo_examples.json` | Five illustrative examples, including a failure case |
 
 ---

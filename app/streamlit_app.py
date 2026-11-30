@@ -1,4 +1,5 @@
-"""Local demo dashboard for the TF-IDF + LinearSVC baseline.
+"""Local demo dashboard for the TF-IDF + LinearSVC baseline and, when installed, the
+fine-tuned BERT model (optional extra, src/bert_service.py).
 
 Run from the repository root:
 
@@ -52,8 +53,10 @@ from src.risk import (  # noqa: E402
     THRESHOLDS,
     VERIFIED_RESOURCES,
     assess_risk,
+    assess_risk_logits,
     load_calibrator,
 )
+from src.bert_service import BERT_NOTE, LazyBert, bert_prediction, method_kwargs, missing_requirements  # noqa: E402
 from src.temporal import (  # noqa: E402
     MIN_ENTRIES_FOR_TREND,
     TREND_ALPHA,
@@ -113,23 +116,33 @@ def get_calibrator():
     return load_calibrator(CALIBRATOR_PATH)
 
 
+@st.cache_resource(show_spinner="Loading the fine-tuned BERT model (about 10 seconds)…")
+def get_bert():
+    return LazyBert().get()
+
+
 class LocalBackend:
     """In-process scoring, for running the dashboard on its own."""
 
     mode = "in-process"
 
-    def __init__(self, model, calibrator):
-        self.model, self.calibrator = model, calibrator
+    def __init__(self, model, calibrator, name="svm"):
+        self.model, self.calibrator, self.name = model, calibrator, name
         self.has_risk = calibrator is not None
 
     def explain(self, text, top_n):
+        if self.name == "bert":
+            return bert_prediction(self.model, text)
         return explain_prediction(self.model, text, top_n=top_n)
 
     def risk(self, text):
+        if self.name == "bert":
+            return assess_risk_logits(self.model, self.calibrator, text)
         return assess_risk(self.model, self.calibrator, text)
 
     def method(self, name, text, label):
-        return (lime_explain if name == "lime" else shap_explain)(self.model, text, label=label)
+        fn = lime_explain if name == "lime" else shap_explain
+        return fn(self.model, text, label=label, **method_kwargs(self.name, name, text))
 
     def record(self, text):  # the local trend is computed from the in-memory history
         pass
@@ -150,6 +163,7 @@ class ApiBackend:
 
     def __init__(self, client: ApiClient):
         self.client = client
+        self.name = client.model
 
     def explain(self, text, top_n):
         return self.client.explain_prediction(text, top_n)
@@ -293,7 +307,7 @@ def terms_table(items) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 st.title("Mental Health Text Classification")
 st.caption(
-    "Explainable NLP baseline · TF-IDF + LinearSVC · "
+    "Explainable NLP · TF-IDF + LinearSVC baseline, optional fine-tuned BERT · "
     "Major project, CSE, ABES Engineering College, Ghaziabad"
 )
 st.warning(DISCLAIMER, icon="⚠️")
@@ -306,19 +320,41 @@ if absent or not DEFAULT_MODEL_PATH.exists():
     st.error("Required files are missing: " + ", ".join(names))
     st.stop()
 
+MODEL_CHOICES = {"svm": "TF-IDF + LinearSVC (baseline)", "bert": "Fine-tuned BERT"}
 try:
     test_results, selection, model_config, data_summary = get_evidence()
     if API_URL:
-        backend = ApiBackend(ApiClient(API_URL))
-        health = backend.client.health()
+        health = ApiClient(API_URL).health()
         if health.get("status") != "ok":
             raise ApiError(f"API reports {health.get('status')}: {health.get('error')}")
+        bert_info = health.get("models", {}).get("bert", {"available": False, "reason": "API predates BERT support"})
+        bert_reason = None if bert_info.get("available") else bert_info.get("reason")
+    else:
+        missing = missing_requirements()
+        bert_reason = ("missing " + ", ".join(missing)) if missing else None
+    choices = ["svm"] if bert_reason else ["svm", "bert"]
+    if st.session_state.get("model_choice") not in choices:
+        st.session_state["model_choice"] = "svm"
+    model_name = st.radio("Model", choices, format_func=MODEL_CHOICES.get, horizontal=True, key="model_choice",
+                          help="Both models feed the same risk layer, crisis rule and trend. Switching "
+                          "model starts a new session, so a trend never mixes the two.")
+    if bert_reason:
+        st.caption(f"BERT is an optional extra and is not available here ({bert_reason}). See README → Optional BERT.")
+    if API_URL:
+        backend = ApiBackend(ApiClient(API_URL, model=model_name))
+    elif model_name == "bert":
+        backend = LocalBackend(*get_bert(), name="bert")
     else:
         backend = LocalBackend(get_model(), get_calibrator())
+    if st.session_state.get("active_model", "svm") != model_name:
+        backend.reset_session()
+        for key in ("explanation", "risk", "xai", "history"):
+            st.session_state.pop(key, None)
+    st.session_state["active_model"] = model_name
 except ApiError as e:
     st.error(f"Scoring service unavailable: {e}. This dashboard is set to use the API and does not score text itself.")
     st.stop()
-except (EvidenceError, RuntimeError, TypeError, ValueError) as e:
+except (EvidenceError, RuntimeError, TypeError, ValueError, OSError) as e:
     st.error(f"Could not load the model or evidence: {e}")
     st.stop()
 st.caption(
@@ -374,12 +410,18 @@ with tab_classify:
         left, right = st.columns([1, 2])
         with left:
             st.metric("Predicted dataset category", exp.predicted_label)
-            st.caption(
-                f"{exp.n_known_terms} word/phrase feature(s) from this text are in "
-                "the model vocabulary."
-            )
+            if exp.per_class:
+                st.caption(
+                    f"{exp.n_known_terms} word/phrase feature(s) from this text are in "
+                    "the model vocabulary."
+                )
+            else:
+                st.caption(BERT_NOTE)
         with right:
-            st.markdown("**Class decision scores** (uncalibrated LinearSVC scores, not probabilities)")
+            if exp.per_class:
+                st.markdown("**Class decision scores** (uncalibrated LinearSVC scores, not probabilities)")
+            else:
+                st.markdown("**Class logits** (uncalibrated BERT scores, not probabilities)")
             # A table rather than a bar chart: scores are often all negative, and
             # bars drawn from zero would make the lowest score look the largest.
             ranked = sorted(exp.decision_scores.items(), key=lambda kv: -kv[1])
@@ -403,7 +445,7 @@ with tab_classify:
                 "gap means the model was close to choosing the next category."
             )
 
-        if not exp.has_known_terms:
+        if exp.per_class and not exp.has_known_terms:
             st.warning(
                 "None of the words in this text are in the model vocabulary, so the "
                 "prediction comes only from the class intercepts (the model's default "
@@ -482,33 +524,41 @@ with tab_classify:
             help="Defaults to the predicted category. Pick another to see what "
             "pushed the text towards or away from it.",
         )
-        c = exp.per_class[explain_label]
-        st.markdown(
-            f"Decision score for **{explain_label}** = intercept "
-            f"`{c.intercept:+.4f}` + sum of word contributions "
-            f"`{c.contribution_total:+.4f}` = **`{c.decision_score:+.4f}`**"
-        )
-        col_pos, col_neg = st.columns(2)
-        with col_pos:
-            st.markdown(f"**Terms pushing towards {explain_label}**")
-            if c.positive:
-                st.dataframe(terms_table(c.positive), hide_index=True)
-            else:
-                st.caption("None.")
-        with col_neg:
-            st.markdown(f"**Terms pushing away from {explain_label}**")
-            if c.negative:
-                st.dataframe(terms_table(c.negative), hide_index=True)
-            else:
-                st.caption("None.")
-        st.info(
-            "Contribution = the term's TF-IDF value in this text × the coefficient the "
-            "model learned for that term and category. This is an exact decomposition "
-            "of the linear model's score (not SHAP or LIME). It shows how the **model** "
-            "scored the words. It does not reveal the writer's actual mental state or "
-            "the cause of their feelings.",
-            icon="ℹ️",
-        )
+        c = exp.per_class.get(explain_label)
+        if c is None:
+            st.info(
+                "BERT has no exact word-by-word decomposition: its score comes from many "
+                "layers of interactions between words. Use LIME and SHAP below, which "
+                "estimate each word's effect by removing or masking it.",
+                icon="ℹ️",
+            )
+        else:
+            st.markdown(
+                f"Decision score for **{explain_label}** = intercept "
+                f"`{c.intercept:+.4f}` + sum of word contributions "
+                f"`{c.contribution_total:+.4f}` = **`{c.decision_score:+.4f}`**"
+            )
+            col_pos, col_neg = st.columns(2)
+            with col_pos:
+                st.markdown(f"**Terms pushing towards {explain_label}**")
+                if c.positive:
+                    st.dataframe(terms_table(c.positive), hide_index=True)
+                else:
+                    st.caption("None.")
+            with col_neg:
+                st.markdown(f"**Terms pushing away from {explain_label}**")
+                if c.negative:
+                    st.dataframe(terms_table(c.negative), hide_index=True)
+                else:
+                    st.caption("None.")
+            st.info(
+                "Contribution = the term's TF-IDF value in this text × the coefficient the "
+                "model learned for that term and category. This is an exact decomposition "
+                "of the linear model's score (not SHAP or LIME). It shows how the **model** "
+                "scored the words. It does not reveal the writer's actual mental state or "
+                "the cause of their feelings.",
+                icon="ℹ️",
+            )
 
         # ---- LIME and SHAP (model-agnostic, computed on request) ----
         st.divider()
@@ -516,8 +566,8 @@ with tab_classify:
         st.write(
             "Both methods treat the model as a black box: they remove or mask words, "
             "re-score the text, and estimate how much each word moved the "
-            f"**{explain_label}** decision score. They take a second or two, so they run "
-            "only when requested."
+            f"**{explain_label}** decision score. They take a second or two for the "
+            "baseline and around 5 to 20 seconds for BERT, so they run only when requested."
         )
         xai_cache = st.session_state.setdefault("xai", {})
         if st.button(f"Run LIME and SHAP for {explain_label}", key="run_xai"):

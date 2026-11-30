@@ -6,7 +6,7 @@ be calibrated for the risk layer (src/risk.py) and explained with LIME / SHAP
 (src/xai.py) without changing those modules' logic. ``decision_function`` returns raw
 logits; like the LinearSVC scores, they are not calibrated probabilities.
 
-Not wired into the dashboard yet: that waits for a full training run (EXP-040).
+Served in the API and dashboard through src/bert_service.py (optional extra).
 """
 
 from __future__ import annotations

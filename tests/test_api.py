@@ -140,10 +140,13 @@ def test_explanation_methods_are_named(client, method):
         assert len(d["explanation"]["towards"]) <= 3
 
 
-def test_crisis_language_shows_support_without_unverified_numbers(client):
+def test_crisis_language_shows_support_with_only_verified_resources(client):
     d = client.post("/v1/analyze", json={"text": "I want to die and I have planned to end my life"}).json()
     assert d["support"]["show"] and d["support"]["reason"] == "crisis_language"
-    assert d["support"]["resources"] == []  # nothing until verified
+    assert d["support"]["resources"], "verified resources are listed when support is shown"
+    for r in d["support"]["resources"]:  # every number carries an official source and a date
+        assert r["source"].startswith("https://") and ".gov.in/" in r["source"]
+        assert len(r["verified"]) == 10 and r["verified"][4] == "-"
     calm = client.post("/v1/analyze", json={"text": "Had a lovely lunch with friends in the sun today"}).json()
     assert calm["support"]["show"] is False
 

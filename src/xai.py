@@ -1,4 +1,8 @@
-"""Model-agnostic explanations (LIME and SHAP) for the saved TF-IDF + LinearSVC model.
+"""Model-agnostic explanations (LIME and SHAP) for the saved TF-IDF + LinearSVC model
+and, through the same functions, for the optional fine-tuned BERT (src/bert_service.py).
+For BERT, the explained quantity is the raw logit of the chosen class; masked words
+become "..." for SHAP, so its reference point is a text of placeholders, not an
+intercept. The coefficient decomposition exists only for the linear model.
 
 Three explanation methods are available for one prediction:
 
@@ -103,12 +107,22 @@ def _score_fn(model: Pipeline) -> Callable[[Sequence[str]], np.ndarray]:
     return score
 
 
-def _prepare(model: Pipeline, text: str, label: str | None) -> tuple[str, list[str], str, int]:
-    _check_pipeline(model)
+def model_classes(model) -> list[str]:
+    """Class order of the saved Pipeline, or of any model exposing ``classes_`` and
+    ``decision_function`` (the BERT wrapper, src/bert_model.py)."""
+    if isinstance(model, Pipeline):
+        _check_pipeline(model)
+        return [str(c) for c in model.named_steps["clf"].classes_]
+    if not hasattr(model, "classes_") or not callable(getattr(model, "decision_function", None)):
+        raise TypeError("Model must be the saved Pipeline or expose classes_ and decision_function.")
+    return [str(c) for c in model.classes_]
+
+
+def _prepare(model, text: str, label: str | None) -> tuple[str, list[str], str, int]:
+    classes = model_classes(model)
     model_input = normalize_text(text)
     if not model_input:
         raise ValueError("Input text is empty.")
-    classes = [str(c) for c in model.named_steps["clf"].classes_]
     if label is None:
         scores = _score_fn(model)([model_input])[0]
         label = classes[int(np.argmax(scores))]
@@ -130,12 +144,14 @@ def _aggregate(pairs: Sequence[tuple[str, float]]) -> list[WordWeight]:
 # The three methods
 # ---------------------------------------------------------------------------
 def coefficient_explain(model: Pipeline, text: str, label: str | None = None) -> MethodExplanation:
-    """Exact coefficient decomposition, aggregated from features to words.
+    """Exact coefficient decomposition, aggregated from features to words. Linear
+    Pipeline only: there is no exact decomposition of a transformer's logits.
 
     A two-word phrase's contribution is split equally between its two words, so the
     word weights still sum to the decision score minus the intercept.
     """
     t0 = time.perf_counter()
+    _check_pipeline(model)
     model_input, _, label, _ = _prepare(model, text, label)
     exp = explain_prediction(model, model_input, top_n=10**9)
     c = exp.per_class[label]
@@ -249,7 +265,7 @@ def deletion_drop(model: Pipeline, text: str, label: str, words: Sequence[str]) 
     """Drop in the label's decision score after deleting ``words``, and whether the
     predicted class changed. A faithful explanation's top words give a large drop."""
     model_input = normalize_text(text)
-    classes = [str(c) for c in model.named_steps["clf"].classes_]
+    classes = model_classes(model)
     k = classes.index(label)
     before, after = _score_fn(model)([model_input, remove_words(model_input, words) or "..."])
     flipped = classes[int(np.argmax(after))] != classes[int(np.argmax(before))]
